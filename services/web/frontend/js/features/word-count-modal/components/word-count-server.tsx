@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { FC, useEffect, useState } from 'react'
 import { ServerWordCountData } from '@/features/word-count-modal/components/word-count-data'
 import { WordCountError } from '@/features/word-count-modal/components/word-count-error'
@@ -22,7 +23,7 @@ export const WordCountServer: FC = () => {
   const { signal } = useAbortController()
 
   useEffect(() => {
-    const url = new URL(`/project/${projectId}/wordcount`, window.location.href)
+    const url = new URL(publicPath(`/project/${projectId}/wordcount`), window.location.href)
     if (clsiServerId) {
       url.searchParams.set('clsiserverid', clsiServerId)
     }

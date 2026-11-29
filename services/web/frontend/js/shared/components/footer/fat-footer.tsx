@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import FatFooterBase from './fat-footer-base'
@@ -108,7 +109,7 @@ function FatFooter() {
       <div className="fat-footer-container">
         <div className={`fat-footer-sections ${hideFatFooter ? 'hidden' : ''}`}>
           <div className="footer-section" id="footer-brand">
-            <a href="/" aria-label={t('overleaf')} className="footer-brand">
+            <a href={publicPath('/')} aria-label={t('overleaf')} className="footer-brand">
               <span className="visually-hidden">{t('overleaf')}</span>
             </a>
           </div>
@@ -135,7 +136,7 @@ function FooterSection({ title, links }: FooterSectionProps) {
       <ul className="list-unstyled">
         {links.map(link => (
           <li key={link.href}>
-            <a href={link.href} target={link.target} rel={link.rel}>
+            <a href={publicPath(link.href)} target={link.target} rel={link.rel}>
               {t(link.label)}
             </a>
           </li>

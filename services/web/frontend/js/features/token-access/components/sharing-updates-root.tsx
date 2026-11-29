@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import useWaitForI18n from '@/shared/hooks/use-wait-for-i18n'
 import { Trans, useTranslation } from 'react-i18next'
 import withErrorBoundary from '@/infrastructure/error-boundary'
@@ -89,7 +90,9 @@ function SharingUpdatesRoot() {
                       components={[
                         // eslint-disable-next-line jsx-a11y/anchor-has-content, react/jsx-key
                         <a
-                          href="/blog/changes-to-project-sharing"
+                          href={publicPath(
+                            '/blog/changes-to-project-sharing'
+                          )}
                           rel="noopener noreferrer"
                           target="_blank"
                           onClick={() => {

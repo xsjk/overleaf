@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useTranslation, Trans } from 'react-i18next'
 import Notification from '../notification'
 import getMeta from '../../../../../utils/meta'
@@ -260,7 +261,7 @@ function CommonNotification({ notification }: CommonNotificationProps) {
                 <Trans
                   i18nKey="can_now_relink_dropbox"
                   /* eslint-disable-next-line jsx-a11y/anchor-has-content, react/jsx-key */
-                  components={[<a href="/user/settings#project-sync" />]}
+                  components={[<a href={publicPath('/user/settings#project-sync')} />]}
                 />
               ) : (
                 t('confirm_affiliation_to_relink_dropbox')
@@ -285,7 +286,7 @@ function CommonNotification({ notification }: CommonNotificationProps) {
             <Trans
               i18nKey="notification_personal_and_group_subscriptions"
               /* eslint-disable-next-line jsx-a11y/anchor-has-content, react/jsx-key */
-              components={[<strong />, <a href="/user/subscription" />]}
+              components={[<strong />, <a href={publicPath('/user/subscription')} />]}
             />
           }
         />

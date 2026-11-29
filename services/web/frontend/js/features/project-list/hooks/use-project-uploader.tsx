@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Uppy, { ErrorResponse } from '@uppy/core'
 import XHRUpload from '@uppy/xhr-upload'
 import getMeta from '@/utils/meta'
+import publicPath from '@/utils/public-path'
 
 type UploaderConfig = {
   endpoint: string
@@ -37,7 +38,7 @@ export function useProjectUploader({
       },
     })
       .use(XHRUpload, {
-        endpoint,
+        endpoint: publicPath(endpoint),
         headers: {
           'X-CSRF-TOKEN': getMeta('ol-csrfToken'),
         },

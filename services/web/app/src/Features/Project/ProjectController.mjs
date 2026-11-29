@@ -19,6 +19,7 @@ import SubscriptionHelper from '../Subscription/SubscriptionHelper.mjs'
 import LimitationsManager from '../Subscription/LimitationsManager.mjs'
 import { isProfessionalGroupPlan } from '../Subscription/PlansHelper.mjs'
 import Settings from '@overleaf/settings'
+import UrlHelper from '../Helpers/UrlHelper.mjs'
 import AuthorizationManager from '../Authorization/AuthorizationManager.mjs'
 import InactiveProjectManager from '../InactiveData/InactiveProjectManager.mjs'
 import ProjectUpdateHandler from './ProjectUpdateHandler.mjs'
@@ -407,7 +408,7 @@ const _ProjectController = {
     }
     logger.debug({ projectId, projectName, isDebugCopy }, 'cloning project')
     if (!SessionManager.isUserLoggedIn(req.session)) {
-      return res.json({ redir: '/register' })
+      return res.json({ redir: UrlHelper.publicPath('/register') })
     }
     const { first_name: firstName, last_name: lastName, email } = currentUser
     try {

@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import InviteNotValid from '@/features/share-project/invite-not-valid'
@@ -65,7 +66,7 @@ export const AccessAttemptScreen: FC<{
                   {t('token_access_failure')}
                 </div>
                 <p>
-                  <a href="/">{t('home')}</a>
+                  <a href={publicPath('/')}>{t('home')}</a>
                 </p>
               </div>
             )}

@@ -27,6 +27,7 @@ import type {
 import MaterialIcon from '@/shared/components/material-icon'
 import { fixedForwardRef } from '@/utils/react'
 import classnames from 'classnames'
+import publicPath from '@/utils/public-path'
 
 // Lets OLDropdownToggle register its presence with the parent OLDropdown so that
 // OLDropdownMenu can know whether a toggle exists (and therefore whether Popper
@@ -114,6 +115,7 @@ function OLDropdownItem(
       className={className}
       role="menuitem"
       {...props}
+      href={props.href && publicPath(props.href)}
       ref={ref}
     >
       {leadingIconComponent}

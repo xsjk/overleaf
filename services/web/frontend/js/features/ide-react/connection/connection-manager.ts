@@ -9,6 +9,7 @@ import getMeta from '../../../utils/meta'
 import { Socket } from '@/features/ide-react/connection/types/socket'
 import { debugConsole } from '@/utils/debugging'
 import { isSplitTestEnabled } from '@/utils/splitTestUtils'
+import publicPath from '@/utils/public-path'
 
 const ONE_HOUR_IN_MS = 1000 * 60 * 60
 const TWO_MINUTES_IN_MS = 2 * 60 * 1000
@@ -81,7 +82,7 @@ export class ConnectionManager extends EventTarget {
     })
 
     const parsedURL = new URL(
-      getMeta('ol-wsUrl') || '/socket.io',
+      getMeta('ol-wsUrl') || publicPath('/socket.io'),
       window.origin
     )
     const query = new URLSearchParams({

@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import mxnBannerImage from '../../../images/mxn-banner.png'
 import copBannerImage from '../../../images/cop-banner.png'
@@ -87,7 +88,7 @@ export default function LATAMBanner() {
 
     setShowModal(false)
 
-    window.open('/user/subscription/plans')
+    window.open(publicPath('/user/subscription/plans'))
   }, [countryCode])
 
   const bannerDismissed = useCallback(() => {

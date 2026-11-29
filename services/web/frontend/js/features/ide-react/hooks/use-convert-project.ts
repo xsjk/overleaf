@@ -11,6 +11,7 @@ import {
 } from '../components/toolbar/export-document-toasts'
 import { RootDocInfo } from '@/shared/hooks/use-root-doc'
 import { OpenDocuments } from '../editor/open-documents'
+import publicPath from '@/utils/public-path'
 
 const SLOW_CONVERSION_THRESHOLD = 2000
 
@@ -31,7 +32,7 @@ export default function useConvertProject(
       if (handle) hidePreparingExportToast(handle)
     }
     const url = new URL(window.location.origin)
-    url.pathname = `/project/${projectId}/download/conversion/${type}`
+    url.pathname = publicPath(`/project/${projectId}/download/conversion/${type}`)
     url.searchParams.set('responseFormat', 'json')
     const { rootResourcePath } = getRootDocInfo()
     url.searchParams.set('rootResourcePath', rootResourcePath)
@@ -42,7 +43,7 @@ export default function useConvertProject(
       hidePreparingToast()
       const { downloadUrl } = response
       if (downloadUrl) {
-        const url = new URL(downloadUrl, window.location.origin)
+        const url = new URL(publicPath(downloadUrl), window.location.origin)
         location.assign(url.toString())
       } else {
         showExportDocumentError()

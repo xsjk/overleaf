@@ -13,14 +13,14 @@ block content
 				.col-lg-8.offset-lg-2.col-xl-6.offset-xl-3
 					.page-header(data-ol-hide-on-error-message='confirm-email-wrong-user')
 						h1 #{translate("confirm_email")}
-					form(method='POST' action='/logout' id='logoutForm')
+					form(method='POST' action=publicPath('/logout') id='logoutForm')
 						input(name='_csrf' type='hidden' value=csrfToken)
 						input(name='redirect' type='hidden' value=currentUrlWithQueryParams)
 					form(
 						name='confirmEmailForm'
 						data-ol-async-form
 						data-ol-auto-submit
-						action='/user/emails/confirm'
+						action=publicPath('/user/emails/confirm')
 						method='POST'
 						id='confirmEmailForm'
 					)
@@ -50,5 +50,5 @@ block content
 						div(hidden data-ol-sent)
 							+notification({ariaLive: 'polite', type: 'success', className: 'mb-3', content: translate('thank_you_email_confirmed')})
 							.text-center
-								a.btn.btn-primary(href='/user/settings')
+								a.btn.btn-primary(href=publicPath('/user/settings'))
 									| #{translate('go_to_account_settings')}

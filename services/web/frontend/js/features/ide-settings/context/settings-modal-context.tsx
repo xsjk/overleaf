@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import {
   createContext,
   FC,
@@ -321,13 +322,13 @@ export const SettingsModalProvider: FC<React.PropsWithChildren> = ({
         key: 'account_settings',
         title: t('account_settings'),
         icon: 'settings',
-        href: '/user/settings',
+        href: publicPath('/user/settings'),
       },
       {
         key: 'subscription',
         title: t('subscription'),
         icon: 'account_balance',
-        href: '/user/subscription',
+        href: publicPath('/user/subscription'),
         hidden: !isOverleaf,
       },
     ],

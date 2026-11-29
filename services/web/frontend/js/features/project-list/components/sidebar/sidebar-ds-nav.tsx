@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { JSXElementConstructor } from 'react'
 import { useTranslation } from 'react-i18next'
 import classnames from 'classnames'
@@ -93,7 +94,7 @@ function SidebarDsNav({
           library trash when on the library, the project trash everywhere else. */}
           {activePage === 'library' ? (
             <a
-              href="/library/trashed"
+              href={publicPath('/library/trashed')}
               className={trashItemClassName}
               aria-current={isTrashActive ? 'page' : undefined}
             >

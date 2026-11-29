@@ -2,7 +2,7 @@
 	.fat-footer-base-section.fat-footer-base-meta
 		.fat-footer-base-item
 			.fat-footer-base-copyright © #{new Date().getFullYear()} Overleaf
-			a(href='/legal') #{translate('privacy_and_terms')}
+			a(href=publicPath('/legal')) #{translate('privacy_and_terms')}
 			a(href='https://www.digital-science.com/security-certifications/') #{translate('compliance')}
 		ul.fat-footer-base-item.list-unstyled.fat-footer-base-language
 			include language-picker

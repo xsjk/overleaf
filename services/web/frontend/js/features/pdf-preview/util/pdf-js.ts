@@ -1,6 +1,7 @@
 import '@/utils/abortsignal-polyfill'
 import * as PDFJS from 'pdfjs-dist'
 import type { DocumentInitParameters } from 'pdfjs-dist/types/src/display/api'
+import publicPath from '@/utils/public-path'
 
 export { PDFJS }
 
@@ -9,11 +10,11 @@ PDFJS.GlobalWorkerOptions.workerPort = new Worker(
   new URL('pdfjs-dist/build/pdf.worker.mjs', import.meta.url) // NOTE: .mjs extension
 )
 
-export const imageResourcesPath = '/images/pdfjs-dist/'
-const cMapUrl = '/js/pdfjs-dist/cmaps/'
-const wasmUrl = '/js/pdfjs-dist/wasm/'
-const iccUrl = '/js/pdfjs-dist/iccs/'
-const standardFontDataUrl = '/fonts/pdfjs-dist/'
+export const imageResourcesPath = publicPath('/images/pdfjs-dist/')
+const cMapUrl = publicPath('/js/pdfjs-dist/cmaps/')
+const wasmUrl = publicPath('/js/pdfjs-dist/wasm/')
+const iccUrl = publicPath('/js/pdfjs-dist/iccs/')
+const standardFontDataUrl = publicPath('/fonts/pdfjs-dist/')
 
 const params = new URLSearchParams(window.location.search)
 const disableFontFace = params.get('disable-font-face') === 'true'

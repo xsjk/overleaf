@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
@@ -64,7 +65,7 @@ function PasswordInnerSection() {
   if (!hasPassword) {
     return (
       <p>
-        <a href="/user/password/reset" target="_blank">
+        <a href={publicPath('/user/password/reset')} target="_blank">
           {t('no_existing_password')}
         </a>
       </p>

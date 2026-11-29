@@ -180,7 +180,10 @@ const settings = {
 
   // Where your instance of Overleaf Community Edition can be found publicly. This is used
   // when emails are sent out and in generated links:
-  siteUrl: (siteUrl = process.env.OVERLEAF_SITE_URL || 'http://localhost'),
+  siteUrl: (siteUrl = (() => {
+    const url = new URL(process.env.OVERLEAF_SITE_URL || 'http://localhost')
+    return url.origin + url.pathname.replace(/\/+$/, '')
+  })()),
 
   // Status page URL as displayed on the maintenance/500 pages.
   statusPageUrl: process.env.OVERLEAF_STATUS_PAGE_URL

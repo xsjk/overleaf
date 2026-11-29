@@ -164,7 +164,7 @@ const AuthenticationController = {
           }
         } else {
           if (info.redir != null) {
-            return res.json({ redir: info.redir })
+            return res.json({ redir: UrlHelper.publicPath(info.redir) })
           } else {
             res.status(info.status || 200)
             delete info.status

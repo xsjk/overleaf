@@ -1,4 +1,5 @@
 // window location-related functions in a separate module so they can be mocked/stubbed in tests
+import publicPath from '@/utils/public-path'
 
 export const location = {
   get href() {
@@ -7,11 +8,11 @@ export const location = {
   },
   assign(url) {
     // eslint-disable-next-line no-restricted-syntax
-    window.location.assign(url)
+    window.location.assign(publicPath(url))
   },
   replace(url) {
     // eslint-disable-next-line no-restricted-syntax
-    window.location.replace(url)
+    window.location.replace(publicPath(url))
   },
   reload() {
     // eslint-disable-next-line no-restricted-syntax

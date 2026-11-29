@@ -44,7 +44,7 @@ block content
 										form(
 											data-ol-regular-form
 											method='post'
-											action='/beta/opt-out'
+											action=publicPath('/beta/opt-out')
 											novalidate
 										)
 											input(name='_csrf' type='hidden' value=csrfToken)
@@ -62,7 +62,7 @@ block content
 													span(data-ol-inflight='idle') #{translate("beta_program_opt_out_action")}
 													span(hidden data-ol-inflight='pending') #{translate("processing")}…
 									else
-										form(data-ol-regular-form method='post' action='/beta/opt-in')
+										form(data-ol-regular-form method='post' action=publicPath('/beta/opt-in'))
 											input(name='_csrf' type='hidden' value=csrfToken)
 											.form-group
 												button.btn.btn-primary(type='submit' data-ol-disabled-inflight)

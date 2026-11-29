@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 type WelcomeMessageLinkProps = {
   imgSrc: string
   title: string
@@ -16,7 +17,7 @@ export default function WelcomeMessageLink({
   return (
     <div className="welcome-message-card-item">
       <a
-        href={href}
+        href={publicPath(href)}
         onClick={onClick}
         className="card welcome-message-card welcome-message-card-link"
         target={target || undefined}

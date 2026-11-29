@@ -15,6 +15,7 @@ import CookieMetrics from './CookieMetrics.mjs'
 import CustomSessionStore from './CustomSessionStore.mjs'
 import bodyParser from './BodyParserWrapper.mjs'
 import cookieParser from 'cookie-parser'
+import UrlHelper from '../Features/Helpers/UrlHelper.mjs'
 import bearerTokenMiddleware from 'express-bearer-token'
 import passport from 'passport'
 import { Strategy as LocalStrategy } from 'passport-local'
@@ -51,6 +52,7 @@ const STATIC_CACHE_AGE = Settings.cacheStaticAssets
 const sessionStore = new CustomSessionStore({ client: sessionsRedisClient })
 
 const app = express()
+app.locals.publicPath = UrlHelper.publicPath
 
 const webRouter = express.Router()
 const privateApiRouter = express.Router()
@@ -359,6 +361,9 @@ if (Settings.enabledServices.includes('api')) {
 
 if (Settings.enabledServices.includes('web')) {
   logger.debug({}, 'providing web router')
+  app.response.location = function (path) {
+    return express.response.location.call(this, UrlHelper.publicPath(path))
+  }
   app.use(publicApiRouter) // public API goes with web router for public access
   app.use(handleValidationError)
   app.use(ErrorController.handleApiError)

@@ -1,7 +1,14 @@
 import Settings from '@overleaf/settings'
 import { URL } from 'node:url'
 
-const PROTO = new URL(Settings.siteUrl).protocol
+const { protocol: PROTO, pathname } = new URL(Settings.siteUrl)
+const basePath = pathname.replace(/\/+$/, '')
+
+function publicPath(path) {
+  return typeof path === 'string' && /^\/(?![/\\])/.test(path)
+    ? basePath + path
+    : path
+}
 
 function getCanonicalURL(req, url) {
   const origin = `${PROTO}//${req.headers.host}`
@@ -30,6 +37,7 @@ function getSafeAdminDomainRedirect(path) {
 
 export default {
   getCanonicalURL,
+  publicPath,
   getSafeRedirectPath,
   getSafeAdminDomainRedirect,
   wrapUrlWithProxy(url) {

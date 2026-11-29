@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import OLBadge from '@/shared/components/ol/ol-badge'
 import OLButton from '@/shared/components/ol/ol-button'
 import OLCloseButton from '@/shared/components/ol/ol-close-button'
@@ -35,7 +36,7 @@ function PlansLink({
   return (
     <a
       key="compare_plans_link"
-      href={`/user/subscription/choose-your-plan?itm-campaign=${itmCampaign}`}
+      href={publicPath(`/user/subscription/choose-your-plan?itm-campaign=${itmCampaign}`)}
       target="_blank"
       rel="noreferrer"
       onClick={onClick}
@@ -117,7 +118,7 @@ export function UpgradePrompt({
             <OLRow className="mt-auto">
               <a
                 className="btn btn-premium"
-                href={`/user/subscription/new?planCode=${planCode}&itm-campaign=${itmCampaign}`}
+                href={publicPath(`/user/subscription/new?planCode=${planCode}&itm-campaign=${itmCampaign}`)}
                 onClick={onClickPaywall}
                 target="_blank"
                 rel="noreferrer"

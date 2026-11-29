@@ -12,6 +12,7 @@ import AuthenticationManager from '../../../../app/src/Features/Authentication/A
 import AuthenticationController from '../../../../app/src/Features/Authentication/AuthenticationController.mjs'
 import SessionManager from '../../../../app/src/Features/Authentication/SessionManager.mjs'
 import AdminAuthorizationHelper from '../../../../app/src/Features/Helpers/AdminAuthorizationHelper.mjs'
+import UrlHelper from '../../../../app/src/Features/Helpers/UrlHelper.mjs'
 import { z, parseReq } from '../../../../app/src/infrastructure/Validation.mjs'
 
 const { hasAdminAccess } = AdminAuthorizationHelper
@@ -191,7 +192,7 @@ function registerExternalAuthAdmin(authMethod) {
       'created first admin account'
     )
 
-    res.json({ redir: '/launchpad', email })
+    res.json({ redir: UrlHelper.publicPath('/launchpad'), email })
   })
 }
 
@@ -267,7 +268,7 @@ async function registerAdmin(req, res) {
   }
 
   logger.debug({ email, userId: user._id }, 'created first admin account')
-  res.json({ redir: '/launchpad' })
+  res.json({ redir: UrlHelper.publicPath('/launchpad') })
 }
 
 const LaunchpadController = {

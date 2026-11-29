@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useTranslation, Trans } from 'react-i18next'
 import { FetchError } from '../../../../infrastructure/fetch-json'
 import RedirectToLogin from './redirect-to-login'
@@ -65,7 +66,7 @@ export default function ErrorMessage({
             <Trans
               i18nKey="invalid_upload_request"
               // eslint-disable-next-line jsx-a11y/anchor-has-content, react/jsx-key
-              components={[<a href="/contact" target="_blank" />]}
+              components={[<a href={publicPath('/contact')} target="_blank" />]}
             />
           </DangerMessage>
         )

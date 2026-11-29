@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { FC, useCallback, useEffect, useState } from 'react'
 import { useFigureModalContext } from '../figure-modal-context'
 import { useCurrentProjectFolders } from '../../../hooks/use-current-project-folders'
@@ -56,7 +57,7 @@ export const FigureModalUploadFileSource: FC = () => {
     })
       // use the basic XHR uploader
       .use(XHRUpload, {
-        endpoint: `/project/${projectId}/upload?folder_id=${rootFile.id}`,
+        endpoint: publicPath(`/project/${projectId}/upload?folder_id=${rootFile.id}`),
         headers: {
           'X-CSRF-TOKEN': getMeta('ol-csrfToken'),
         },
@@ -133,9 +134,9 @@ export const FigureModalUploadFileSource: FC = () => {
           name,
           xhrUpload: {
             ...(file as any).xhrUpload,
-            endpoint: `/project/${projectId}/upload?folder_id=${
+            endpoint: publicPath(`/project/${projectId}/upload?folder_id=${
               (folder ?? rootFile).id
-            }`,
+            }`),
           },
         })
       })

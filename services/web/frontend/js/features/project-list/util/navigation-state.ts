@@ -1,5 +1,6 @@
 import { Filter, UNCATEGORIZED_KEY } from '../context/project-list-context'
 import customLocalStorage from '../../../infrastructure/local-storage'
+import publicPath from '@/utils/public-path'
 
 export const DASHBOARD_PATH = '/project'
 
@@ -10,7 +11,7 @@ export type NavigationState =
   | { type: 'tag'; tag: string }
 
 function isDashboardBasePath(pathname: string): boolean {
-  return pathname.replace(/\/$/, '') === DASHBOARD_PATH
+  return pathname.replace(/\/$/, '') === publicPath(DASHBOARD_PATH)
 }
 
 // Each non-default filter maps to a URL segment of the same name (e.g.
@@ -28,7 +29,7 @@ function isFilterSegment(segment: string): segment is Exclude<Filter, 'all'> {
 
 export function getNavigationState(pathname: string): NavigationState {
   const path = pathname.replace(/\/$/, '')
-  const rest = path.slice(DASHBOARD_PATH.length).replace(/^\//, '')
+  const rest = path.slice(publicPath(DASHBOARD_PATH).length).replace(/^\//, '')
 
   if (rest === 'untagged') {
     return { type: 'tag', tag: UNCATEGORIZED_KEY }
@@ -111,7 +112,7 @@ export function migrateLegacyNavigationState(): void {
   if (isDashboardBasePath(window.location.pathname)) {
     const legacyState = getLegacyNavigationState()
     if (legacyState) {
-      window.history.replaceState(null, '', getNavigationUrl(legacyState))
+      window.history.replaceState(null, '', publicPath(getNavigationUrl(legacyState)))
     }
   }
   clearLegacyNavigationState()

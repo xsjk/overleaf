@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import OLButton from '@/shared/components/ol/ol-button'
 import { Trans, useTranslation } from 'react-i18next'
 import React, { useState } from 'react'
@@ -32,7 +33,7 @@ function CookieBanner() {
         <Trans
           i18nKey="cookie_banner_info"
           // eslint-disable-next-line react/jsx-key, jsx-a11y/anchor-has-content
-          components={[<a href="/legal#Cookies" />]}
+          components={[<a href={publicPath('/legal#Cookies')} />]}
         />
       </div>
       <div className="cookie-banner-actions">

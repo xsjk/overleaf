@@ -2,33 +2,33 @@ footer.fat-footer.hidden-print.website-redesign-fat-footer
 	.fat-footer-container
 		.fat-footer-sections(class={hidden: hideFatFooter})
 			#footer-brand.footer-section
-				a.footer-brand(href='/' aria-label=settings.appName)
+				a.footer-brand(href=publicPath('/') aria-label=settings.appName)
 
 			.footer-section
 				h2.footer-section-heading #{translate('About')}
 
 				ul.list-unstyled
 					li
-						a(href='/about') #{translate('footer_about_us')}
+						a(href=publicPath('/about')) #{translate('footer_about_us')}
 					li
 						a(href='https://digitalscience.pinpointhq.com/') #{translate('careers')}
 					li
-						a(href='/blog') #{translate('blog')}
+						a(href=publicPath('/blog')) #{translate('blog')}
 
 			.footer-section
 				h2.footer-section-heading #{translate('solutions')}
 
 				ul.list-unstyled
 					li
-						a(href='/for/enterprises') #{translate('for_business')}
+						a(href=publicPath('/for/enterprises')) #{translate('for_business')}
 					li
-						a(href='/for/universities') #{translate('for_universities')}
+						a(href=publicPath('/for/universities')) #{translate('for_universities')}
 					li
-						a(href='/for/government') #{translate('for_government')}
+						a(href=publicPath('/for/government')) #{translate('for_government')}
 					li
-						a(href='/for/publishers') #{translate('for_publishers')}
+						a(href=publicPath('/for/publishers')) #{translate('for_publishers')}
 					li
-						a(href='/about/customer-stories') #{translate('customer_stories')}
+						a(href=publicPath('/about/customer-stories')) #{translate('customer_stories')}
 
 			.footer-section
 				h2.footer-section-heading #{translate('learn')}
@@ -41,7 +41,7 @@ footer.fat-footer.hidden-print.website-redesign-fat-footer
 							rel='noopener noreferrer'
 						) #{translate('get_started_with_latex')}
 					li
-						a(href='/latex/templates') #{translate('templates')}
+						a(href=publicPath('/latex/templates')) #{translate('templates')}
 					li
 						a(
 							href='https://learn.overleaf.com/calendar'
@@ -55,23 +55,23 @@ footer.fat-footer.hidden-print.website-redesign-fat-footer
 							rel='noopener noreferrer'
 						) #{translate('overleaf_learning_center')}
 					li
-						a(href='/learn/latex/Inserting_Images') #{translate('how_to_insert_images')}
+						a(href=publicPath('/learn/latex/Inserting_Images')) #{translate('how_to_insert_images')}
 					li
-						a(href='/learn/latex/Tables') #{translate('how_to_create_tables')}
+						a(href=publicPath('/learn/latex/Tables')) #{translate('how_to_create_tables')}
 
 			.footer-section
 				h2.footer-section-heading !{translate('pricing')}
 
 				ul.list-unstyled
 					li
-						a(href='/user/subscription/plans?itm_referrer=footer-for-indv') #{translate('for_individuals')}
+						a(href=publicPath('/user/subscription/plans?itm_referrer=footer-for-indv')) #{translate('for_individuals')}
 					li
 						a(
-							href='/user/subscription/plans?plan=group&itm_referrer=footer-for-groups'
+							href=publicPath('/user/subscription/plans?plan=group&itm_referrer=footer-for-groups')
 						) !{translate('for_groups_and_organizations')}
 					li
 						a(
-							href='/user/subscription/plans?plan=student&period=annual&itm_referrer=footer-for-students'
+							href=publicPath('/user/subscription/plans?plan=student&period=annual&itm_referrer=footer-for-students')
 						) #{translate('for_students')}
 
 			.footer-section
@@ -82,16 +82,16 @@ footer.fat-footer.hidden-print.website-redesign-fat-footer
 						a(href='https://forms.gle/67PSpN1bLnjGCmPQ9') #{translate('let_us_know_what_you_think')}
 					if user
 						li
-							a(href='/beta/participate') #{translate('join_beta_program')}
+							a(href=publicPath('/beta/participate')) #{translate('join_beta_program')}
 
 			.footer-section
 				h2.footer-section-heading #{translate('help')}
 
 				ul.list-unstyled
 					li
-						a(href='/learn') #{translate('Documentation')} 
+						a(href=publicPath('/learn')) #{translate('Documentation')}
 					li
-						a(href='/contact') #{translate('footer_contact_us')} 
+						a(href=publicPath('/contact')) #{translate('footer_contact_us')}
 					li
 						a(href='https://status.overleaf.com/') #{translate('website_status')}
 

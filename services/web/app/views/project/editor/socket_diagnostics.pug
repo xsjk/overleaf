@@ -14,4 +14,4 @@ block content
 		#socket-diagnostics
 
 block prepend foot-scripts
-	script(type="text/javascript", nonce=scriptNonce, src=(wsUrl || '/socket.io') + '/socket.io.js', defer=deferScripts)
+	script(type="text/javascript", nonce=scriptNonce, src=publicPath('/socket.io/socket.io.js'), defer=deferScripts)

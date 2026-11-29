@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { Interstitial } from '@/shared/components/interstitial'
 import useWaitForI18n from '@/shared/hooks/use-wait-for-i18n'
 import OLButton from '@/shared/components/ol/ol-button'
@@ -146,7 +147,7 @@ function ErrorMessage({ error }: { error: AddSecondaryEmailError }) {
           shouldUnescape
           tOptions={{ interpolation: { escapeValue: true } }}
           /* eslint-disable-next-line jsx-a11y/anchor-has-content, react/jsx-key */
-          components={[<a href="/account/settings" />]}
+          components={[<a href={publicPath('/account/settings')} />]}
         />
       )
       break

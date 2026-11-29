@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useEffect, useMemo, useRef } from 'react'
 import { DocumentContainer } from '../editor/document-container'
 import { DocId } from '../../../../../types/project-settings'
@@ -27,7 +28,7 @@ async function tryGetDiffSize(
   }
   try {
     const response = await fetch(
-      `/Project/${projectId}/doc/${docId}/download`,
+      publicPath(`/Project/${projectId}/doc/${docId}/download`),
       { signal: AbortSignal.timeout(DIFF_TIMEOUT_MS) }
     )
     const serverContent = await response.text()

@@ -3,6 +3,7 @@ import { FileTreeEntity } from '../../../../../types/file-tree-entity'
 import { Doc } from '../../../../../types/doc'
 import { FileRef } from '../../../../../types/file-ref'
 import { PreviewPath } from '../../../../../types/preview-path'
+import publicPath from '@/utils/public-path'
 
 type DocFindResult = {
   entity: Doc
@@ -126,7 +127,7 @@ export function previewByPath(
     if (result?.type === 'fileRef') {
       const { name, hash } = result.entity
       const extension = name.slice(name.lastIndexOf('.') + 1)
-      const url = `/project/${projectId}/blob/${hash}`
+      const url = publicPath(`/project/${projectId}/blob/${hash}`)
       return { url, extension }
     }
   }

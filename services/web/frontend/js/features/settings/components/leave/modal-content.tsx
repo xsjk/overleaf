@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useState, Dispatch, SetStateAction } from 'react'
 import { useTranslation, Trans } from 'react-i18next'
 import getMeta from '../../../../utils/meta'
@@ -29,7 +30,7 @@ function LeaveModalContentBlock({
     return (
       <p>
         <b>
-          <a href="/user/password/reset">{t('delete_acct_no_existing_pw')}</a>
+          <a href={publicPath('/user/password/reset')}>{t('delete_acct_no_existing_pw')}</a>
         </b>
       </p>
     )

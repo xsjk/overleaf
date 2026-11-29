@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import LanguagePicker from '../language-picker'
@@ -68,7 +69,7 @@ function FatFooterBase() {
 
 function FooterBaseLink({ href, children }: FooterLinkProps) {
   return (
-    <a className="fat-footer-link" href={href}>
+    <a className="fat-footer-link" href={publicPath(href)}>
       {children}
     </a>
   )

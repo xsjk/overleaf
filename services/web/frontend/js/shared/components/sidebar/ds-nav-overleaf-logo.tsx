@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useActiveOverallTheme } from '@/shared/hooks/use-active-overall-theme'
 import getMeta from '@/utils/meta'
 import overleafLogo from '@/shared/svgs/overleaf-a-ds-solution-mallard.svg'
@@ -9,7 +10,7 @@ export function DsNavOverleafLogo() {
 
   return (
     <div className="ds-nav-page-switcher-logo">
-      <a href="/" aria-label={appName}>
+      <a href={publicPath('/')} aria-label={appName}>
         <img
           src={activeOverallTheme === 'dark' ? overleafLogoDark : overleafLogo}
           alt="Overleaf, A Digital Science Solution"

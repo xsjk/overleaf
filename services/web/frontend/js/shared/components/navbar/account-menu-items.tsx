@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { OLDropdownItem } from '@/shared/components/ol/ol-dropdown-menu'
 import { useTranslation } from 'react-i18next'
 import getMeta from '@/utils/meta'
@@ -66,7 +67,7 @@ export function AccountMenuItems({
         <form
           id={logOutFormId}
           method="POST"
-          action="/logout"
+          action={publicPath('/logout')}
           onSubmit={() => {
             OfflineDocBackup.clearAll()
             ConnectionOutageTracker.clearAll()

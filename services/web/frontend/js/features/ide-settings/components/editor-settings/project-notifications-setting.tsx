@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useTranslation } from 'react-i18next'
 import RadioButtonSetting, { RadioOption } from '../radio-button-setting'
 import {
@@ -45,7 +46,7 @@ export default function ProjectNotificationsSetting() {
         <div className="ide-setting-description">
           {t('project_notifications_muted_description')}{' '}
           <a
-            href="/user/notification-preferences"
+            href={publicPath('/user/notification-preferences')}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -63,7 +64,7 @@ export default function ProjectNotificationsSetting() {
 
           <div className="global-notifications-link">
             <a
-              href="/user/notification-preferences"
+              href={publicPath('/user/notification-preferences')}
               target="_blank"
               rel="noopener noreferrer"
             >

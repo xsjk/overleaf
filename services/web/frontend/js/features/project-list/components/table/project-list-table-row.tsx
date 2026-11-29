@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { memo } from 'react'
 import InlineTags from './cells/inline-tags'
 import OwnerCell from './cells/owner-cell'
@@ -22,7 +23,7 @@ function ProjectListTableRow({ project, selected }: ProjectListTableRowProps) {
         <ProjectCheckbox projectId={project.id} projectName={project.name} />
       </td>
       <td className="dash-cell-name">
-        <a href={`/project/${project.id}`} translate="no">
+        <a href={publicPath(`/project/${project.id}`)} translate="no">
           {project.name}
         </a>{' '}
         <InlineTags className="d-none d-md-inline" projectId={project.id} />

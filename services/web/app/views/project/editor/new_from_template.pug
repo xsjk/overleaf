@@ -22,7 +22,7 @@ block content
 		data-ol-regular-form
 		data-ol-auto-submit
 		method='POST'
-		action='/project/new/template/'
+		action=publicPath('/project/new/template/')
 	)
 		input(type="hidden", name="_csrf", value=csrfToken)
 		input(type="hidden" name="templateId" value=templateId)

@@ -71,7 +71,9 @@ function setUpStatusIndicators() {
 
   setUpStatusIndicator(launchpadCheckElement, () => {
     const timeout = 10 * 1000
-    const socket = io.connect(null, {
+    const url = new URL(getMeta('ol-wsUrl'), window.origin)
+    const socket = io.connect(url.origin, {
+      resource: url.pathname.slice(1),
       reconnect: false,
       'connect timeout': timeout,
       'force new connection': true,

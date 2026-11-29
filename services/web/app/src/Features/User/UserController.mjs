@@ -637,7 +637,7 @@ async function logout(req, res, next) {
   await doLogout(req)
 
   if (acceptsJson(req)) {
-    res.status(200).json({ redir: redirectUrl })
+    res.status(200).json({ redir: UrlHelper.publicPath(redirectUrl) })
   } else {
     res.redirect(redirectUrl)
   }

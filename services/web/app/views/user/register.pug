@@ -16,13 +16,13 @@ block content
 						div
 							| #{translate("already_have_sl_account")}
 							|
-							a(href='/login') #{translate("login_here")}
+							a(href=publicPath('/login')) #{translate("login_here")}
 					else if newTemplateData.templateName !== undefined
 						h1 #{translate("register_to_edit_template", {templateName:newTemplateData.templateName})}
 
 						div #{translate("already_have_sl_account")}
 							|
-							a(href='/login') #{translate("login_here")}
+							a(href=publicPath('/login')) #{translate("login_here")}
 
 			.row
 				.col-lg-8.offset-lg-2.col-xl-6.offset-xl-3

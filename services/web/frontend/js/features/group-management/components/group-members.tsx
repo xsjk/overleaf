@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import React, { ChangeEvent, useCallback, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import useWaitForI18n from '../../../shared/hooks/use-wait-for-i18n'
@@ -74,7 +75,7 @@ export default function GroupMembers() {
             <>
               {' '}
               <a
-                href="/user/subscription/group/add-users"
+                href={publicPath('/user/subscription/group/add-users')}
                 rel="noreferrer noopener"
                 onClick={() => sendMB('flex-add-users')}
               >

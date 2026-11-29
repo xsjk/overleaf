@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useState } from 'react'
 import { useTranslation, Trans } from 'react-i18next'
 import getMeta from '../../../../utils/meta'
@@ -26,7 +27,7 @@ export function SSOAlert() {
         <Trans
           i18nKey="saml_commons_reconfirmation_unable_to_find_user"
           // eslint-disable-next-line jsx-a11y/anchor-has-content, react/jsx-key
-          components={[<a href="/contact" target="_blank" />]}
+          components={[<a href={publicPath('/contact')} target="_blank" />]}
         />
       ) : (
         <>

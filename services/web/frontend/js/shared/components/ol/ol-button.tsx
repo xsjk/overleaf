@@ -5,6 +5,7 @@ import classNames from 'classnames'
 import { useTranslation } from 'react-i18next'
 import MaterialIcon from '@/shared/components/material-icon'
 import OLSpinner from './ol-spinner'
+import publicPath from '@/utils/public-path'
 
 export type OLButtonProps = ButtonProps
 
@@ -52,6 +53,7 @@ const OLButton = forwardRef<HTMLButtonElement, OLButtonProps>(
         className={buttonClassName}
         variant={variant}
         {...props}
+        href={props.href && publicPath(props.href)}
         ref={ref}
         disabled={isLoading || props.disabled}
         data-ol-loading={isLoading}

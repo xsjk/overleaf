@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useTranslation } from 'react-i18next'
 
 function NewsletterSection() {
@@ -6,7 +7,9 @@ function NewsletterSection() {
   return (
     <>
       <h3>{t('newsletter')}</h3>
-      <a href="/user/email-preferences">{t('manage_newsletter')}</a>
+      <a href={publicPath('/user/email-preferences')}>
+        {t('manage_newsletter')}
+      </a>
     </>
   )
 }

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import SocketIoShim from '@/ide/connection/SocketIoShim'
 import type { Socket } from '@/features/ide-react/connection/types/socket'
 import type { DebugInfo, SocketState } from './types'
+import publicPath from '@/utils/public-path'
 
 export function useSocketManager() {
   const [socket, setSocket] = useState<Socket | null>(null)
@@ -26,7 +27,7 @@ export function useSocketManager() {
   })
 
   const connectSocket = useCallback(() => {
-    const parsedURL = new URL('/socket.io', window.origin)
+    const parsedURL = new URL(publicPath('/socket.io'), window.origin)
 
     setSocketState(prev => ({
       ...prev,

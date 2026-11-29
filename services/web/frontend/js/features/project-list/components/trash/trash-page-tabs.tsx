@@ -1,6 +1,7 @@
 import { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import classnames from 'classnames'
+import publicPath from '@/utils/public-path'
 import importOverleafModules from '../../../../../macros/import-overleaf-module.macro'
 
 export type TrashTab = 'projects' | 'references'
@@ -34,7 +35,7 @@ function TrashPageTabs({ activeTab }: { activeTab: TrashTab }) {
         return (
           <a
             key={tab.key}
-            href={tab.href}
+            href={publicPath(tab.href)}
             className={classnames('trash-page-tab', { active })}
             aria-current={active ? 'page' : undefined}
           >

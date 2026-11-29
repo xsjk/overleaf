@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import useWaitForI18n from '@/shared/hooks/use-wait-for-i18n'
 import withErrorBoundary from '@/infrastructure/error-boundary'
 import { GenericErrorBoundaryFallback } from '@/shared/components/generic-error-boundary-fallback'
@@ -116,7 +117,7 @@ function TokenAccessRoot() {
     <div className="token-access-container">
       {!isSharingUpdatesEnabled && (
         <div className="token-access-action-header">
-          <a href="/project" className="token-access-home-link">
+          <a href={publicPath('/project')} className="token-access-home-link">
             <MaterialIcon
               type="arrow_left_alt"
               style={{ fontSize: 'inherit' }}

@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import React, { useState } from 'react'
 import { sendMB } from '@/infrastructure/event-tracking'
 import { useTranslation } from 'react-i18next'
@@ -74,7 +75,7 @@ function DefaultNavbar(
             {enableUpgradeButton ? (
               <Button
                 as="a"
-                href="/user/subscription/plans"
+                href={publicPath('/user/subscription/plans')}
                 className="me-2 d-md-none"
                 onClick={() => {
                   sendMB('upgrade-button-click', {

@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import '../../../../stylesheets/components/compile-time-paywall-modal.scss'
 
 import {
@@ -81,7 +82,9 @@ export function CompileTimeoutPaywallModal({
     })
 
     window.open(
-      `/user/subscription/new?planCode=${planCode}&${params.toString()}`,
+      publicPath(
+        `/user/subscription/new?planCode=${planCode}&${params.toString()}`
+      ),
       '_blank',
       'noopener,noreferrer'
     )

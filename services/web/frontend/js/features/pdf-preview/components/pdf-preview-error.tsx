@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useTranslation, Trans } from 'react-i18next'
 import { memo, useCallback } from 'react'
 import OLButton from '@/shared/components/ol/ol-button'
@@ -233,7 +234,7 @@ function PdfPreviewError({
                   key="troubleshooting-link"
                 />,
                 // eslint-disable-next-line jsx-a11y/anchor-has-content
-                <a key="contact-link" target="_blank" href="/contact" />,
+                <a key="contact-link" target="_blank" href={publicPath('/contact')} />,
               ]}
             />
           </ErrorLogEntry>

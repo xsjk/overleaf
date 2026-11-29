@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { Trans, useTranslation } from 'react-i18next'
 import Notification from '../notification'
 import getMeta from '../../../../../utils/meta'
@@ -191,7 +192,7 @@ function ConfirmEmailNotification({
               values={{ emailAddress }}
               components={[
                 // eslint-disable-next-line jsx-a11y/anchor-has-content, react/jsx-key
-                <a href="/user/settings" />,
+                <a href={publicPath('/user/settings')} />,
               ]}
             />
           ) : (
@@ -202,7 +203,7 @@ function ConfirmEmailNotification({
               values={{ emailAddress }}
               components={[
                 // eslint-disable-next-line jsx-a11y/anchor-has-content, react/jsx-key
-                <a href="/user/settings" />,
+                <a href={publicPath('/user/settings')} />,
               ]}
             />
           )}

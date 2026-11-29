@@ -23,6 +23,7 @@ import {
   FolderUploadConflicts,
 } from '@/features/file-tree/components/file-tree-create/file-tree-upload-conflicts'
 import getMeta from '@/utils/meta'
+import publicPath from '@/utils/public-path'
 import { useActiveOverallTheme } from '@/shared/hooks/use-active-overall-theme'
 
 export default function FileTreeUploadDoc() {
@@ -125,7 +126,7 @@ export default function FileTreeUploadDoc() {
       endpoint += `?folder_id=${targetFolderId}`
     }
 
-    return endpoint
+    return publicPath(endpoint)
   }
 
   // initialise the Uppy object

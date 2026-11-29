@@ -1,5 +1,6 @@
 import pLimit from 'p-limit'
 import getMeta from '@/utils/meta'
+import publicPath from '@/utils/public-path'
 import { getErrorMessageForStatusCode } from './http-status-messages'
 
 export type BatchUploadItem = {
@@ -64,7 +65,7 @@ async function uploadOne(
   const url = `/project/${options.projectId}/upload?folder_id=${options.folderId}`
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(publicPath(url), {
       method: 'POST',
       body: formData,
       headers: {

@@ -148,6 +148,6 @@ if metadata && metadata.canonicalURL
 //- Manifest
 link(
 	rel='manifest'
-	href='/web.sitemanifest.json'
+	href=publicPath('/web.sitemanifest.json')
 	crossorigin=settings.isCodeSpace ? 'use-credentials' : false
 )

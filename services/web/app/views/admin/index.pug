@@ -27,7 +27,7 @@ block content
 											ul.system-messages
 												li.system-message.row-spaced #{message.content}
 										hr
-										form(method='post' action='/admin/messages')
+										form(method='post' action=publicPath('/admin/messages'))
 											input(name='_csrf' type='hidden' value=csrfToken)
 											.form-group
 												label.form-label(for='system-message') Message
@@ -38,7 +38,7 @@ block content
 												)
 											button.btn.btn-primary(type='submit') Post Message
 										hr
-										form(method='post' action='/admin/messages/clear')
+										form(method='post' action=publicPath('/admin/messages/clear'))
 											input(name='_csrf' type='hidden' value=csrfToken)
 											button.btn.btn-danger(type='submit') Clear all messages
 
@@ -56,19 +56,19 @@ block content
 											| The "Open/Close Editor" feature is not available in SAAS.
 										else
 											.row-spaced
-												form(method='post' action='/admin/closeEditor')
+												form(method='post' action=publicPath('/admin/closeEditor'))
 													input(name='_csrf' type='hidden' value=csrfToken)
 													button.btn.btn-danger(type='submit') Close Editor
 												p.small Will stop anyone opening the editor. Will NOT disconnect already connected users.
 
 											.row-spaced
-												form(method='post' action='/admin/disconnectAllUsers')
+												form(method='post' action=publicPath('/admin/disconnectAllUsers'))
 													input(name='_csrf' type='hidden' value=csrfToken)
 													button.btn.btn-danger(type='submit') Disconnect all users
 												p.small Will force disconnect all users with the editor open. Make sure to close the editor first to avoid them reconnecting.
 
 											.row-spaced
-												form(method='post' action='/admin/openEditor')
+												form(method='post' action=publicPath('/admin/openEditor'))
 													input(name='_csrf' type='hidden' value=csrfToken)
 													button.btn.btn-danger(type='submit') Reopen Editor
 												p.small Will reopen the editor after closing.
@@ -112,7 +112,7 @@ block content
 										.tab-pane(role='tabpanel' id='tpds')
 											h3 Flush project to TPDS
 											.row
-												form.col-xs-6(method='post' action='/admin/flushProjectToTpds')
+												form.col-xs-6(method='post' action=publicPath('/admin/flushProjectToTpds'))
 													input(name='_csrf' type='hidden' value=csrfToken)
 													.form-group
 														label.form-label(for='project-id') project_id
@@ -127,7 +127,7 @@ block content
 											hr
 											h3 Poll Dropbox for user
 											.row
-												form.col-xs-6(method='post' action='/admin/pollDropboxForUser')
+												form.col-xs-6(method='post' action=publicPath('/admin/pollDropboxForUser'))
 													input(name='_csrf' type='hidden' value=csrfToken)
 													.form-group
 														label.form-label(for='user-id') user_id

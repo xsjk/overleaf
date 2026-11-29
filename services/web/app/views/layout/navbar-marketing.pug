@@ -10,7 +10,7 @@ nav.navbar.navbar-default.navbar-main.navbar-expand-lg(
 	.container-fluid.navbar-container
 		.navbar-header
 			- var customLogo = settings.nav.custom_logo_light || settings.nav.custom_logo
-			a.navbar-brand(href='/' aria-label=settings.appName)
+			a.navbar-brand(href=publicPath('/') aria-label=settings.appName)
 				if customLogo
 					.navbar-logo(style=`background-image:url("${customLogo}")`)
 				if nav.title
@@ -21,7 +21,7 @@ nav.navbar.navbar-default.navbar-main.navbar-expand-lg(
 			- var enableUpgradeButton = projectDashboardReact && usersBestSubscription && (usersBestSubscription.type === 'free' || usersBestSubscription.type === 'standalone-ai-add-on')
 			if enableUpgradeButton
 				a.btn.btn-primary.me-2.d-md-none(
-					href='/user/subscription/plans'
+					href=publicPath('/user/subscription/plans')
 					event-tracking='upgrade-button-click'
 					event-tracking-mb='true'
 					event-tracking-label='upgrade'
@@ -64,18 +64,18 @@ nav.navbar.navbar-default.navbar-main.navbar-expand-lg(
 								| Admin
 							+dropdown-menu.dropdown-menu-end
 								if canDisplayAdminMenu
-									+dropdown-menu-link-item(href='/admin') Manage Site
-									+dropdown-menu-link-item(href='/admin/user') Manage Users
+									+dropdown-menu-link-item(href=publicPath('/admin')) Manage Site
+									+dropdown-menu-link-item(href=publicPath('/admin/user')) Manage Users
 								if canDisplayProjectUrlLookup
-									+dropdown-menu-link-item(href='/admin/project') Project/Object Lookup
+									+dropdown-menu-link-item(href=publicPath('/admin/project')) Project/Object Lookup
 								if canDisplayAdminRedirect
 									+dropdown-menu-link-item(href=settings.adminUrl) Switch to Admin
 								if canDisplaySplitTestMenu
-									+dropdown-menu-link-item(href='/admin/split-test') Manage Feature Flags
+									+dropdown-menu-link-item(href=publicPath('/admin/split-test')) Manage Feature Flags
 								if canDisplaySurveyMenu
-									+dropdown-menu-link-item(href='/admin/survey') Manage Surveys
+									+dropdown-menu-link-item(href=publicPath('/admin/survey')) Manage Surveys
 								if canDisplayScriptLogMenu
-									+dropdown-menu-link-item(href='/admin/script-logs') View Script Logs
+									+dropdown-menu-link-item(href=publicPath('/admin/script-logs')) View Script Logs
 
 					// loop over header_extras
 					each item in nav.header_extras
@@ -156,7 +156,7 @@ nav.navbar.navbar-default.navbar-main.navbar-expand-lg(
 						if hasFeature('registration-page')
 							+nav-item.primary
 								+nav-link(
-									href='/register'
+									href=publicPath('/register')
 									event-tracking='menu-click'
 									event-tracking-action='clicked'
 									event-tracking-trigger='click'
@@ -167,7 +167,7 @@ nav.navbar.navbar-default.navbar-main.navbar-expand-lg(
 						// login link
 						+nav-item
 							+nav-link(
-								href='/login'
+								href=publicPath('/login')
 								event-tracking='menu-click'
 								event-tracking-action='clicked'
 								event-tracking-trigger='click'
@@ -178,7 +178,7 @@ nav.navbar.navbar-default.navbar-main.navbar-expand-lg(
 					// projects link and account menu
 					if getSessionUser()
 						+nav-item
-							+nav-link(href='/project') #{translate('Projects')}
+							+nav-link(href=publicPath('/project')) #{translate('Projects')}
 						+nav-item.dropdown
 							button.dropdown-toggle(
 								aria-haspopup='true'
@@ -195,9 +195,9 @@ nav.navbar.navbar-default.navbar-main.navbar-expand-lg(
 								+dropdown-menu-item
 									.disabled.dropdown-item #{getSessionUser().email}
 								+dropdown-menu-divider
-								+dropdown-menu-link-item(href='/user/settings') #{translate('account_settings')}
+								+dropdown-menu-link-item(href=publicPath('/user/settings')) #{translate('account_settings')}
 								if nav.showSubscriptionLink
-									+dropdown-menu-link-item(href='/user/subscription') #{translate('subscription')}
+									+dropdown-menu-link-item(href=publicPath('/user/subscription')) #{translate('subscription')}
 								+dropdown-menu-divider
 								+dropdown-menu-item
 									//-
@@ -210,5 +210,5 @@ nav.navbar.navbar-default.navbar-main.navbar-expand-lg(
 										form='logOutForm'
 									)
 										| #{translate('log_out')}
-									form(method='POST' action='/logout' id='logOutForm')
+									form(method='POST' action=publicPath('/logout') id='logOutForm')
 										input(name='_csrf' type='hidden' value=csrfToken)

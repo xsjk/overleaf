@@ -1,4 +1,5 @@
 import { acceptsJson } from '../../infrastructure/RequestContentTypeDetection.mjs'
+import UrlHelper from './UrlHelper.mjs'
 
 export default {
   redirect,
@@ -8,7 +9,7 @@ export default {
 // format
 function redirect(req, res, redir) {
   if (acceptsJson(req)) {
-    res.json({ redir })
+    res.json({ redir: UrlHelper.publicPath(redir) })
   } else {
     res.redirect(redir)
   }

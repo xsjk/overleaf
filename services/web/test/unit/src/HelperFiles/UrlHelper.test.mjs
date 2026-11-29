@@ -19,6 +19,19 @@ describe('UrlHelper', function () {
 
     ctx.UrlHelper = (await import(modulePath)).default
   })
+
+  it('prefixes app routes on a mounted deployment', async function (ctx) {
+    expect(ctx.UrlHelper.publicPath('/project')).to.equal('/project')
+    ctx.settings.siteUrl += '/project/'
+    vi.resetModules()
+    const { publicPath } = (await import(modulePath)).default
+
+    expect(publicPath('/')).to.equal('/project/')
+    expect(publicPath('/project?q=1#x')).to.equal('/project/project?q=1#x')
+    expect(publicPath('https://example.org')).to.equal('https://example.org')
+    expect(publicPath('//example.org')).to.equal('//example.org')
+  })
+
   describe('getSafeRedirectPath', function () {
     it('sanitize redirect path to prevent open redirects', function (ctx) {
       expect(ctx.UrlHelper.getSafeRedirectPath('https://evil.com')).to.be

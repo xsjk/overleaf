@@ -5,6 +5,7 @@
 // - parse JSON response body, unless response is empty
 import OError from '@overleaf/o-error'
 import getMeta from '@/utils/meta'
+import publicPath from '@/utils/public-path'
 import { getErrorMessageForStatusCode } from './http-status-messages'
 
 type FetchPath = string
@@ -116,7 +117,7 @@ function fetchJSON<T>(
   // `resolve` will be called when the request succeeds, `reject` will be called when the request fails,
   // but nothing will be called if the request is cancelled via an AbortController.
   return new Promise<T>((resolve, reject) => {
-    fetch(path, options).then(
+    fetch(publicPath(path), options).then(
       response => {
         return parseResponseBody(response).then(
           data => {

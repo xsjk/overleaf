@@ -13,7 +13,7 @@ block content
 							h1 !{login_support_title}
 						else
 							h1 #{translate("log_in")} 
-					form(name='loginForm' data-ol-async-form action='/login' method='POST')
+					form(name='loginForm' data-ol-async-form action=publicPath('/login') method='POST')
 						input(name='_csrf' type='hidden' value=csrfToken)
 						+formMessagesNewStyle
 						+customFormMessageNewStyle('invalid-password-retry-or-reset', 'danger')
@@ -43,7 +43,7 @@ block content
 							button.btn-primary.btn(type='submit' data-ol-disabled-inflight)
 								span(data-ol-inflight='idle') #{translate("login")}
 								span(hidden data-ol-inflight='pending') #{translate("logging_in")}…
-							a.float-end(href='/user/password/reset') #{translate("forgot_your_password")}?
+							a.float-end(href=publicPath('/user/password/reset')) #{translate("forgot_your_password")}?
 						if login_support_text
 							hr
 							p.text-center !{login_support_text}

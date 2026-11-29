@@ -92,9 +92,6 @@ module.exports = {
   output: {
     path: path.join(__dirname, 'public'),
 
-    publicPath: '/',
-    workerPublicPath: '/',
-
     // By default write into js directory
     filename: 'js/[name]-[contenthash].js',
   },
@@ -371,7 +368,7 @@ module.exports = {
     // base filenames to the generated output filenames
     new WebpackAssetsManifest({
       entrypoints: true,
-      publicPath: true,
+      publicPath: '/',
       output: 'manifest.json',
     }),
 

@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import classNames from 'classnames'
 import moment from 'moment'
 import { useCallback, useMemo, useState } from 'react'
@@ -148,7 +149,7 @@ export default function GroupUsers() {
         <OLRow className="justify-content-between">
           <OLCol xs="auto">
             <h2 className="page-title">{t('user_management')}</h2>
-            <a href="/" className="learn-more">
+            <a href={publicPath('/')} className="learn-more">
               {t('learn_more_about_roles_permissions')}
             </a>
           </OLCol>
@@ -176,7 +177,7 @@ export default function GroupUsers() {
               action={
                 canUseAddSeatsFeature ? (
                   <a
-                    href="/user/subscription/group/add-users"
+                    href={publicPath('/user/subscription/group/add-users')}
                     className={classNames({
                       'btn btn-premium': allocatedLicenses === groupSize,
                     })}

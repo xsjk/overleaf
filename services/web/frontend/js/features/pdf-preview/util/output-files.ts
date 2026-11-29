@@ -12,6 +12,7 @@ import { CompileResponseData, PDFFile } from '@ol-types/compile'
 import { LatexLogEntry } from '@/ide/log-parser/latex-log-parser'
 import { Annotation } from '@ol-types/annotation'
 import { Folder } from '@ol-types/folder'
+import publicPath from '@/utils/public-path'
 
 // Warnings that may disappear after a second LaTeX pass
 const TRANSIENT_WARNING_REGEX = /^(Reference|Citation).+undefined on input line/
@@ -264,7 +265,7 @@ function buildURL(file: PDFFile, pdfDownloadDomain?: string): string {
     return `${pdfDownloadDomain}${file.url}`
   }
   // Go through web instead, which uses mongo for checking project access.
-  return `${window.origin}${file.url}`
+  return `${window.origin}${publicPath(file.url)}`
 }
 
 function normalizeFilePath(

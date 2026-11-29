@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useTranslation } from 'react-i18next'
 import { useUserContext } from '../../../shared/context/user-context'
 
@@ -18,7 +19,7 @@ function LabsProgramSection() {
 
       <p className="small">{labsStatusText}</p>
 
-      <a href="/labs/participate">{labsRedirectText}</a>
+      <a href={publicPath('/labs/participate')}>{labsRedirectText}</a>
       <hr />
     </>
   )

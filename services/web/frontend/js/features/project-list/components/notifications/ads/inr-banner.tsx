@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import bannerImage from '../../../images/inr-banner.png'
@@ -48,7 +49,7 @@ export default function INRBanner() {
 
     setShowModal(false)
 
-    window.open('/user/subscription/plans')
+    window.open(publicPath('/user/subscription/plans'))
   }, [])
 
   const bannerDismissed = useCallback(() => {

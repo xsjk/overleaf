@@ -14,7 +14,7 @@ mixin reconfirmAffiliationNotification-marketing(userEmail, location)
 	else
 		a.btn-reconfirm.btn.btn-sm.btn-secondary(
 			data-ol-slow-link
-			href='/user/settings'
+			href=publicPath('/user/settings')
 		)
 			span(data-ol-inflight='idle') #{translate("go_to_account_settings")}
 			span(hidden data-ol-inflight='pending') #{translate("redirecting")}… 

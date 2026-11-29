@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useState } from 'react'
 import { useTranslation, Trans } from 'react-i18next'
 import getMeta from '../../../../../../utils/meta'
@@ -42,7 +43,9 @@ function ReconfirmAffiliation({
           <Trans
             i18nKey="please_reconfirm_institutional_email"
             /* eslint-disable-next-line jsx-a11y/anchor-has-content, react/jsx-key */
-            components={[<a href={`/user/settings?remove=${email}`} />]}
+            components={[
+              <a href={publicPath(`/user/settings?remove=${email}`)} />,
+            ]}
           />
           &nbsp;
           <a

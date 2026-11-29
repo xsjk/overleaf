@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { Trans, useTranslation } from 'react-i18next'
 import { useUserContext } from '../../../shared/context/user-context'
 
@@ -19,7 +20,9 @@ function BetaProgramSection() {
           ? t('beta_program_already_participating')
           : t('beta_program_not_participating')}
       </p>
-      <a href="/beta/participate">{t('manage_beta_program_membership')}</a>
+      <a href={publicPath('/beta/participate')}>
+        {t('manage_beta_program_membership')}
+      </a>
     </>
   )
 }

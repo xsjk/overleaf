@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { postJSON } from '@/infrastructure/fetch-json'
 import useWaitForI18n from '@/shared/hooks/use-wait-for-i18n'
 import Notification from '@/shared/components/notification'
@@ -299,7 +300,7 @@ export function ConfirmEmailForm({
               components={[
                 // eslint-disable-next-line react/jsx-key, jsx-a11y/anchor-has-content
                 <a
-                  href="/register"
+                  href={publicPath('/register')}
                   onClick={() =>
                     sendMB('email-verification-click', {
                       button: 'change-email',

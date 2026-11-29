@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import { useState, type ElementType } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -156,7 +157,7 @@ function ProjectFilePathProvider({ file }: ProjectFilePathProviderProps) {
             ? [<span />]
             : [
                 <a
-                  href={`/project/${file.linkedFileData.source_project_id}`}
+                  href={publicPath(`/project/${file.linkedFileData.source_project_id}`)}
                   target="_blank"
                   rel="noopener"
                 />,
@@ -191,7 +192,7 @@ function ProjectOutputFileProvider({ file }: ProjectOutputFileProviderProps) {
             ? [<span />]
             : [
                 <a
-                  href={`/project/${file.linkedFileData.source_project_id}`}
+                  href={publicPath(`/project/${file.linkedFileData.source_project_id}`)}
                   target="_blank"
                   rel="noopener"
                 />,

@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import pLimit from 'p-limit'
 import {
   BlobStoreBase,
@@ -347,7 +348,7 @@ async function fetchBlob(
       },
     }
   }
-  const res = await fetch(url, fetchOpts)
+  const res = await fetch(publicPath(url), fetchOpts)
   if (!res.ok) {
     throw new FetchError('Failed to fetch blob', url, undefined, res)
   }

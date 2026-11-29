@@ -32,17 +32,17 @@ block entrypointVar
 	- entrypoint = 'modules/launchpad/pages/launchpad'
 
 block vars
-	- metadata = metadata || {}
+	- wsUrl = wsUrl || publicPath('/socket.io')
 
 block append meta
 	meta(name='ol-adminUserExists' data-type='boolean' content=adminUserExists)
-	meta(name='ol-ideJsPath' content=buildJsPath('ide.js'))
+	meta(name='ol-wsUrl' content=wsUrl)
 
 block content
 	script(
 		type='text/javascript'
 		nonce=scriptNonce
-		src=(wsUrl || '/socket.io') + '/socket.io.js'
+		src=wsUrl + '/socket.io.js'
 	)
 
 	#main-content.content.content-alt
@@ -72,7 +72,7 @@ block content
 													form(
 														data-ol-async-form
 														data-ol-register-admin
-														action='/launchpad/register_admin'
+														action=publicPath('/launchpad/register_admin')
 														method='POST'
 													)
 														input(name='_csrf' type='hidden' value=csrfToken)
@@ -109,7 +109,7 @@ block content
 													form(
 														data-ol-async-form
 														data-ol-register-admin
-														action='/launchpad/register_ldap_admin'
+														action=publicPath('/launchpad/register_ldap_admin')
 														method='POST'
 													)
 														input(name='_csrf' type='hidden' value=csrfToken)
@@ -138,7 +138,7 @@ block content
 													form(
 														data-ol-async-form
 														data-ol-register-admin
-														action='/launchpad/register_saml_admin'
+														action=publicPath('/launchpad/register_saml_admin')
 														method='POST'
 													)
 														input(name='_csrf' type='hidden' value=csrfToken)
@@ -184,7 +184,7 @@ block content
 												h3 #{translate('send_test_email')}
 												form.form(
 													data-ol-async-form
-													action='/launchpad/send_test_email'
+													action=publicPath('/launchpad/send_test_email')
 													method='POST'
 												)
 													.form-group
@@ -206,9 +206,9 @@ block content
 												.text-center
 													br
 													p
-														a.btn.btn-secondary(href='/admin')
+														a.btn.btn-secondary(href=publicPath('/admin'))
 															| Go To Admin Panel
 														| &nbsp;
-														a.btn.btn-primary(href='/project')
+														a.btn.btn-primary(href=publicPath('/project'))
 															| Start Using #{settings.appName}
 													br

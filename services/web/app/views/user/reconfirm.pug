@@ -30,7 +30,7 @@ block content
 				name='reconfirmAccountForm'
 				captcha-action-name=showCaptcha ? 'passwordReset' : false
 				data-ol-async-form
-				action='/user/reconfirm'
+				action=publicPath('/user/reconfirm')
 				method='POST'
 				aria-label=translate('request_reconfirmation_email')
 				captcha=showCaptcha ? '' : false

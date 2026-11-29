@@ -11,6 +11,7 @@ import { getRawReqInput } from './Validation.mjs'
 import SessionManager from '../Features/Authentication/SessionManager.mjs'
 import PackageVersions from './PackageVersions.js'
 import Modules from './Modules.mjs'
+import UrlHelper from '../Features/Helpers/UrlHelper.mjs'
 import Errors from '../Features/Errors/Errors.js'
 import AdminAuthorizationHelper from '../Features/Helpers/AdminAuthorizationHelper.mjs'
 import { addOptionalCleanupHandlerAfterDrainingConnections } from './GracefulShutdown.mjs'
@@ -125,30 +126,24 @@ export default async function (webRouter, privateApiRouter, publicApiRouter) {
   })
 
   webRouter.use(function (req, res, next) {
-    let staticFilesBase
-
-    const cdnAvailable =
-      Settings.cdn && Settings.cdn.web && !!Settings.cdn.web.host
+    const cdnHost = Settings.cdn?.web?.host
     const host = req.headers && req.headers.host
     const isSmoke = host.slice(0, 5).toLowerCase() === 'smoke'
-    if (cdnAvailable && !isSmoke) {
-      staticFilesBase = Settings.cdn.web.host
-    } else {
-      staticFilesBase = ''
-    }
+    const buildAssetPath =
+      cdnHost && !isSmoke ? path => cdnHost + path : UrlHelper.publicPath
 
     res.locals.buildBaseAssetPath = function () {
       // Return the base asset path (including the CDN url) so that webpack can
       // use this to dynamically fetch scripts (e.g. PDFjs worker)
-      return staticFilesBase + '/'
+      return buildAssetPath('/')
     }
 
     res.locals.buildJsPath = function (jsFile) {
-      return staticFilesBase + webpackManifest[jsFile]
+      return buildAssetPath(String(webpackManifest[jsFile]))
     }
 
     res.locals.buildCopiedJsAssetPath = function (jsFile) {
-      return staticFilesBase + (webpackManifest[jsFile] || '/' + jsFile)
+      return buildAssetPath(webpackManifest[jsFile] || '/' + jsFile)
     }
 
     let runtimeEmitted = false
@@ -161,23 +156,27 @@ export default async function (webRouter, privateApiRouter, publicApiRouter) {
         chunks = chunks.filter(chunk => chunk !== runtimeChunk)
       }
       runtimeEmitted = true
-      return chunks.map(chunk => staticFilesBase + chunk)
+      return chunks.map(buildAssetPath)
     }
 
     res.locals.entrypointStyles = function (entrypoint) {
       const chunks = getWebpackAssets(entrypoint, 'css')
-      return chunks.map(chunk => staticFilesBase + chunk)
+      return chunks.map(buildAssetPath)
     }
 
-    res.locals.mathJaxPath = `/js/libs/mathjax-${PackageVersions.version.mathjax}/tex-svg.js`
-    res.locals.dictionariesRoot = `/js/dictionaries/${PackageVersions.version.dictionaries}/`
+    res.locals.mathJaxPath = UrlHelper.publicPath(
+      `/js/libs/mathjax-${PackageVersions.version.mathjax}/tex-svg.js`
+    )
+    res.locals.dictionariesRoot = UrlHelper.publicPath(
+      `/js/dictionaries/${PackageVersions.version.dictionaries}/`
+    )
 
     res.locals.lib = PackageVersions.lib
 
     res.locals.moment = moment
 
     res.locals.buildStylesheetPath = function (cssFileName) {
-      return staticFilesBase + webpackManifest[cssFileName]
+      return buildAssetPath(String(webpackManifest[cssFileName]))
     }
 
     res.locals.buildCssPath = function () {
@@ -186,7 +185,7 @@ export default async function (webRouter, privateApiRouter, publicApiRouter) {
 
     res.locals.buildImgPath = function (imgFile) {
       const path = Path.join('/img/', imgFile)
-      return staticFilesBase + path
+      return buildAssetPath(path)
     }
 
     next()

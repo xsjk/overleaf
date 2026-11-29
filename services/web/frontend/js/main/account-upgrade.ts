@@ -1,3 +1,4 @@
+import publicPath from '@/utils/public-path'
 import * as eventTracking from '../infrastructure/event-tracking'
 
 export function startFreeTrial(
@@ -26,7 +27,7 @@ export function startFreeTrial(
     })
 
     window.open(
-      `/user/subscription/choose-your-plan?${searchParams.toString()}`
+      publicPath(`/user/subscription/choose-your-plan?${searchParams.toString()}`)
     )
   }
 }

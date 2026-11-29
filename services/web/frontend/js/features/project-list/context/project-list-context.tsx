@@ -43,6 +43,7 @@ import {
 } from '../util/project'
 import { debugConsole } from '@/utils/debugging'
 import { useLocation } from '@/shared/hooks/use-location'
+import publicPath from '@/utils/public-path'
 
 const MAX_PROJECT_PER_PAGE = 20
 
@@ -400,7 +401,7 @@ export function ProjectListProvider({
       setSelectedTagId(undefined)
       const selected = false
       selectOrUnselectAllProjects(selected)
-      window.history.pushState(null, '', url)
+      window.history.pushState(null, '', publicPath(url))
     },
     [
       navigationMode,
@@ -420,7 +421,7 @@ export function ProjectListProvider({
       }
       setFilter('all')
       setSelectedTagId(tagId)
-      window.history.pushState(null, '', url)
+      window.history.pushState(null, '', publicPath(url))
     },
     [navigationMode, location, setSelectedTagId, setFilter]
   )

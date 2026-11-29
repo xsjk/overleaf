@@ -28,7 +28,7 @@ block content
 						p.small
 							| !{translate("clear_sessions_description")}
 
-					form(data-ol-async-form action='/user/sessions/clear' method='POST')
+					form(data-ol-async-form action=publicPath('/user/sessions/clear') method='POST')
 						input(name='_csrf' type='hidden' value=csrfToken)
 						div(data-ol-not-sent)
 							if sessions.length == 0
@@ -63,5 +63,5 @@ block content
 								| #{translate('clear_sessions_success')}
 					.page-separator
 					.d-flex.gap-3
-						a.btn.btn-secondary(href='/user/settings') #{translate('back_to_account_settings')}
-						a.btn.btn-secondary(href='/project') #{translate('back_to_your_projects')}
+						a.btn.btn-secondary(href=publicPath('/user/settings')) #{translate('back_to_account_settings')}
+						a.btn.btn-secondary(href=publicPath('/project')) #{translate('back_to_your_projects')}

@@ -5,6 +5,7 @@ import inputValidator from './input-validator'
 import { disableElement, enableElement } from '../utils/disableElement'
 import { materialIcon as createMaterialIcon } from '@/features/utils/material-icon'
 import { ciamIcon } from '@/features/utils/ciam-icon'
+import publicPath from '@/utils/public-path'
 
 // Form helper(s) to handle:
 // - Attaching to the relevant form elements
@@ -139,7 +140,7 @@ async function validateCaptcha(
     !(process.env.NODE_ENV === 'development' && window.Cypress)
   ) {
     if (
-      formEl.getAttribute('action') === '/login' &&
+      formEl.getAttribute('action') === publicPath('/login') &&
       (await canSkipCaptcha(new FormData(formEl).get('email') as string))
     ) {
       // The email is present in the deviceHistory, and we can skip the display
@@ -169,8 +170,7 @@ async function sendFormRequest(
       return [key, val.length > 1 ? val : val.pop()]
     })
   )
-  const url = formEl.getAttribute('action')!
-  return postJSON<FormResponse>(url, { body })
+  return postJSON<FormResponse>(formEl.action, { body })
 }
 
 function hideFormElements(formEl: HTMLFormElement) {
