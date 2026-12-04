@@ -5,6 +5,10 @@ const PdfJsViewer = lazy(
   () => import(/* webpackChunkName: "pdf-js-viewer" */ './pdf-js-viewer')
 )
 
+const PdfHayroViewer = lazy(
+  () => import(/* webpackChunkName: "pdf-hayro-viewer" */ './pdf-hayro-viewer')
+)
+
 function PdfViewer() {
   const { pdfUrl, pdfFile, pdfViewer } = useCompileContext()
 
@@ -15,6 +19,9 @@ function PdfViewer() {
   switch (pdfViewer) {
     case 'native':
       return <iframe title="PDF Preview" src={pdfUrl} />
+
+    case 'hayro':
+      return <PdfHayroViewer url={pdfUrl} build={pdfFile?.build} />
 
     case 'pdfjs':
     default:

@@ -8062,6 +8062,7 @@ __metadata:
     "@writefull/ui": "npm:^1.27.27"
     "@writefull/utils": "npm:^1.27.27"
     "@xmldom/xmldom": "npm:^0.8.13"
+    "@xsjk/hayro": "npm:0.1.0"
     abort-controller: "npm:^3.0.0"
     accepts: "npm:^1.3.7"
     acorn: "npm:^7.1.1"
@@ -12653,6 +12654,13 @@ __metadata:
   version: 0.8.13
   resolution: "@xmldom/xmldom@npm:0.8.13"
   checksum: 10c0/06405ee6fffba631abf715a305ace338420ebcea8baf1317f19f2752f5c505952b7df45159908e7be8451a42faa54326b780616ab4d08242b20477b2973da24b
+  languageName: node
+  linkType: hard
+
+"@xsjk/hayro@npm:0.1.0":
+  version: 0.1.0
+  resolution: "@xsjk/hayro@npm:0.1.0"
+  checksum: 10c0/6d7c25c43641e3748e89700569527f0ab309661ab5a8cacf9a44b0b5f6ca99c2c8f4257e3446a2f77e1b3623e2a208a3b4fdb729ee29c7651e9cd0ba4d81f6bf
   languageName: node
   linkType: hard
 

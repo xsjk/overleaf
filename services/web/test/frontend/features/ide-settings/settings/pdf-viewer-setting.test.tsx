@@ -15,6 +15,10 @@ const OPTIONS = [
     label: 'Browser',
     value: 'native',
   },
+  {
+    label: 'Hayro',
+    value: 'hayro',
+  },
 ]
 
 describe('<PDFViewerSetting />', function () {

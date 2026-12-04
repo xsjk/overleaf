@@ -60,6 +60,8 @@ function getModuleDirectory(moduleName) {
 
 const mathjaxDir = getModuleDirectory('mathjax')
 const pdfjsDir = getModuleDirectory('pdfjs-dist')
+const hayroDir = getModuleDirectory('@xsjk/hayro')
+const hayroAssets = 'js/libs/hayro/' + require('@xsjk/hayro/package.json').version
 const dictionariesDir = getModuleDirectory('@overleaf/dictionaries')
 const pyodideDir = getModuleDirectory('pyodide')
 const highlightJsDir = getModuleDirectory('highlight.js')
@@ -495,6 +497,17 @@ module.exports = {
           from: 'legacy/web/images',
           to: 'images/pdfjs-dist',
           context: pdfjsDir,
+        },
+        {
+          from: 'dist',
+          to: hayroAssets,
+          toType: 'dir',
+          context: hayroDir,
+        },
+        {
+          from: 'LICENSE',
+          to: hayroAssets + '/LICENSE',
+          context: hayroDir,
         },
       ].filter(item => !!item),
     }),

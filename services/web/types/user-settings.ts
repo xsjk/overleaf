@@ -1,7 +1,7 @@
 import { FontFamily, LineHeight, OverallTheme } from '@/shared/utils/styles'
 
 export type Keybindings = 'none' | 'default' | 'vim' | 'emacs'
-export type PdfViewer = 'pdfjs' | 'native'
+export type PdfViewer = 'pdfjs' | 'native' | 'hayro'
 
 export type RefProviderSettings = {
   enabled: boolean
