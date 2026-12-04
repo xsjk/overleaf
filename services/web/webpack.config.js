@@ -507,6 +507,7 @@ module.exports = {
         {
           from: 'LICENSE',
           to: hayroAssets + '/LICENSE',
+          toType: 'file',
           context: hayroDir,
         },
       ].filter(item => !!item),
