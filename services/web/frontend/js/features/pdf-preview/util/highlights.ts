@@ -1,6 +1,7 @@
 import { PDFJS } from '@/features/pdf-preview/util/pdf-js'
 import { PDFViewer } from 'pdfjs-dist/web/pdf_viewer.mjs'
 import { HighlightData } from './types'
+import { pdfHighlightRectangle } from './synctex'
 
 export function buildHighlightElement(
   highlight: HighlightData,
@@ -8,24 +9,10 @@ export function buildHighlightElement(
 ) {
   const { viewport, div } = viewer.getPageView(highlight.page - 1)
 
-  // page coordinates from synctex
-  const rectangle = {
-    left: highlight.h,
-    right: highlight.h + highlight.width,
-    top: highlight.v,
-    bottom: highlight.v + highlight.height,
-  }
-
-  // needed because PDF page origin is at the bottom left
-  const viewBoxHeight = viewport.viewBox[3] + 10
-
   // account for scaling
-  const viewportRectangle = viewport.convertToViewportRectangle([
-    rectangle.left,
-    viewBoxHeight - rectangle.bottom,
-    rectangle.right,
-    viewBoxHeight - rectangle.top,
-  ])
+  const viewportRectangle = viewport.convertToViewportRectangle(
+    pdfHighlightRectangle(highlight, viewport.viewBox[3])
+  )
 
   // flip top/bottom, left/right if needed
   const normalizedRectangle = PDFJS.Util.normalizeRect(viewportRectangle)

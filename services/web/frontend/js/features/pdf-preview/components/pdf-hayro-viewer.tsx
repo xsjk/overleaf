@@ -7,11 +7,13 @@ import { debugConsole } from '@/utils/debugging'
 import { useProjectContext } from '@/shared/context/project-context'
 import { useDetachCompileContext as useCompileContext } from '@/shared/context/detach-compile-context'
 import usePersistedState from '@/shared/hooks/use-persisted-state'
+import type { PdfScrollPosition } from '@/shared/hooks/use-pdf-scroll-position'
 import withErrorBoundary from '@/infrastructure/error-boundary'
 import PdfPreviewErrorBoundaryFallback from './pdf-preview-error-boundary-fallback'
 import PdfViewerControlsToolbar from './pdf-viewer-controls-toolbar'
 import PdfHayroWrapper from '../util/pdf-hayro-wrapper'
 import { getPdfCachingMetrics } from '../util/metrics'
+import { getZoomScale } from '../util/zoom'
 
 const zoomShortcuts: Record<string, string> = {
   '+': 'zoom-in',
@@ -65,16 +67,33 @@ function PdfHayroViewer({ url, build }: { url: string; build?: string }) {
     setView(undefined)
     setError(undefined)
 
-    const savePosition = debounce(setPosition, 500)
-    const handleError = (error: unknown) => {
-      if (signal.aborted) return
-      debugConsole.error(error)
+    const storePosition = (position: PdfScrollPosition) => {
+      if (position) {
+        current.current.position = position
+        setPosition(position)
+      }
+    }
+    const savePosition = debounce(() => {
+      void wrapper.current
+        ?.readPosition()
+        .then(position => {
+          if (!signal.aborted) storePosition(position)
+        })
+        .catch(debugConsole.error)
+    }, 500)
+    const dispose = () => {
       controller.abort()
+      element.removeEventListener('scroll', savePosition)
       savePosition.cancel()
       wrapper.current?.close()
       wrapper.current = undefined
       opening?.close()
       opening = undefined
+    }
+    const handleError = (error: unknown) => {
+      if (signal.aborted) return
+      debugConsole.error(error)
+      dispose()
       setView(undefined)
       setError('rendering-error')
     }
@@ -111,7 +130,9 @@ function PdfHayroViewer({ url, build }: { url: string; build?: string }) {
       const pageIndex = Number.isInteger(requestedPage)
         ? Math.min(totalPages - 1, Math.max(0, requestedPage))
         : 0
-      const viewport = await pdf.getViewport(pageIndex, { pixelSize: [1, 1] })
+      const viewport = await pdf
+        .getPage(pageIndex)
+        .getViewport({ pixelSize: [1, 1] })
       if (signal.aborted) return
       const viewer = new PdfHayroWrapper(
         element,
@@ -126,7 +147,6 @@ function PdfHayroViewer({ url, build }: { url: string; build?: string }) {
                 : { page, rawScale, totalPages }
             )
           },
-          onPosition: savePosition,
           onFirstPaint: () =>
             current.current.firstRenderDone?.({
               latencyFetch: Math.ceil(fetched - started),
@@ -140,24 +160,17 @@ function PdfHayroViewer({ url, build }: { url: string; build?: string }) {
       )
       wrapper.current = viewer
       opening = undefined
+      element.addEventListener('scroll', savePosition, { passive: true })
+      savePosition()
       void viewer
-        .showHighlight(current.current.highlights?.[0])
+        .showHighlights(current.current.highlights)
         .catch(handleError)
     }
 
     void load(element).catch(handleError)
     return () => {
-      controller.abort()
-      savePosition.cancel()
-      const viewer = wrapper.current
-      const position = viewer?.position
-      if (position) {
-        current.current.position = position
-        setPosition(position)
-      }
-      viewer?.close()
-      wrapper.current = undefined
-      opening?.close()
+      storePosition(wrapper.current?.position)
+      dispose()
     }
   }, [url, build, setError, setPosition])
 
@@ -167,19 +180,17 @@ function PdfHayroViewer({ url, build }: { url: string; build?: string }) {
 
   useEffect(() => {
     void wrapper.current
-      ?.showHighlight(highlights?.[0])
+      ?.showHighlights(highlights)
       .catch(debugConsole.error)
   }, [highlights])
 
   const setZoom = useCallback(
     (zoom: string) => {
-      if (view && zoom === 'zoom-in') {
-        setScale(String(Math.min(view.rawScale * 1.25, 9.99)))
-      } else if (view && zoom === 'zoom-out') {
-        setScale(String(Math.max(view.rawScale / 1.25, 0.1)))
-      } else {
-        setScale(zoom)
-      }
+      setScale(
+        view && (zoom === 'zoom-in' || zoom === 'zoom-out')
+          ? getZoomScale(zoom, view.rawScale)
+          : zoom
+      )
     },
     [view, setScale]
   )

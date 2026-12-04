@@ -16,6 +16,7 @@ import usePresentationMode from '../hooks/use-presentation-mode'
 import useMouseWheelZoom from '../hooks/use-mouse-wheel-zoom'
 import { PDFJS } from '../util/pdf-js'
 import { PDFFile } from '@ol-types/compile'
+import { getZoomScale } from '../util/zoom'
 
 type PdfJsViewerProps = {
   url: string
@@ -394,26 +395,13 @@ function PdfJsViewer({ url, pdfFile }: PdfJsViewerProps) {
 
   // set the scale in response to zoom option changes
   const setZoom = useCallback(
-    (zoom: any) => {
-      switch (zoom) {
-        case 'zoom-in':
-          if (pdfJsWrapper) {
-            setScale(
-              `${Math.min(pdfJsWrapper.viewer.currentScale * 1.25, 9.99)}`
-            )
-          }
-          break
-
-        case 'zoom-out':
-          if (pdfJsWrapper) {
-            setScale(
-              `${Math.max(pdfJsWrapper.viewer.currentScale / 1.25, 0.1)}`
-            )
-          }
-          break
-
-        default:
-          setScale(zoom)
+    (zoom: string) => {
+      if (zoom === 'zoom-in' || zoom === 'zoom-out') {
+        if (pdfJsWrapper) {
+          setScale(getZoomScale(zoom, pdfJsWrapper.viewer.currentScale))
+        }
+      } else {
+        setScale(zoom)
       }
     },
     [pdfJsWrapper, setScale]
