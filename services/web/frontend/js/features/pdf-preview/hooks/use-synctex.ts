@@ -16,6 +16,7 @@ import useEventListener from '@/shared/hooks/use-event-listener'
 import { CursorPosition } from '@/features/ide-react/types/cursor-position'
 import { isValidTeXFile } from '@/main/is-valid-tex-file'
 import { PdfScrollPosition } from '@/shared/hooks/use-pdf-scroll-position'
+import type { HighlightData } from '../util/types'
 import {
   showFileErrorToast,
   showSynctexNoFileToast,
@@ -32,7 +33,7 @@ export default function useSynctex(): {
   const { projectId, project } = useProjectContext()
   const rootDocId = project?.rootDocId
 
-  const { clsiServerId, pdfFile, position, setShowLogs, setHighlights } =
+  const { clsiServerId, pdfFile, pdfUrl, position, setShowLogs, setHighlights } =
     useCompileContext()
 
   const { selectedEntities } = useFileTreeData()
@@ -108,6 +109,7 @@ export default function useSynctex(): {
 
   const goToPdfLocation = useCallback(
     (params: string) => {
+      if (!pdfUrl) return false
       setSyncToPdfInFlight(true)
 
       if (clsiServerId) {
@@ -116,10 +118,17 @@ export default function useSynctex(): {
       if (pdfFile?.editorId) params += `&editorId=${pdfFile.editorId}`
       if (pdfFile?.build) params += `&buildId=${pdfFile.build}`
 
-      getJSON(`/project/${projectId}/sync/code?${params}`, { signal })
-        .then(data => {
+      getJSON<{ pdf: HighlightData[] }>(
+        `/project/${projectId}/sync/code?${params}`,
+        { signal }
+      )
+        .then(({ pdf }) => {
           setShowLogs(false)
-          setHighlights(data.pdf)
+          setHighlights({
+            url: pdfUrl,
+            build: pdfFile?.build,
+            rectangles: pdf,
+          })
         })
         .catch(error => {
           showSynctexRequestErrorToast()
@@ -130,9 +139,11 @@ export default function useSynctex(): {
             setSyncToPdfInFlight(false)
           }
         })
+      return true
     },
     [
       pdfFile,
+      pdfUrl,
       clsiServerId,
       isMounted,
       projectId,
@@ -165,8 +176,7 @@ export default function useSynctex(): {
         column: String(column),
       }).toString()
 
-      goToPdfLocation(params)
-      return true
+      return goToPdfLocation(params)
     }
 
     return false
@@ -291,6 +301,7 @@ export default function useSynctex(): {
   }, [selectedEntities, setHasSingleSelectedDoc])
 
   const canSyncToPdf: boolean =
+    !!pdfUrl &&
     hasSingleSelectedDoc &&
     cursorPosition &&
     openDocName &&

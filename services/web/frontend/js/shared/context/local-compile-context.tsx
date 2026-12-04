@@ -64,6 +64,12 @@ import useIsNetworkStalled from '@/features/ide-react/hooks/use-is-network-stall
 
 type PdfFile = Record<string, any>
 
+type PdfHighlights = {
+  url: string
+  build?: string
+  rectangles: HighlightData[]
+}
+
 export type CompileContext = {
   autoCompile: boolean
   clearingCache: boolean
@@ -97,7 +103,7 @@ export type CompileContext = {
   setDraft: (value: any) => void
   setError: (value: any) => void
   setHasLintingError: (value: boolean) => void // only for storybook
-  setHighlights: (value: any) => void
+  setHighlights: (result: PdfHighlights) => void
   setPosition: Dispatch<SetStateAction<PdfScrollPosition>>
   setShowCompileTimeWarning: (value: any) => void
   setShowLogs: (value: boolean) => void
@@ -184,8 +190,21 @@ export const LocalCompileProvider: FC<React.PropsWithChildren> = ({
 
   const activeOverallTheme = useActiveOverallTheme()
 
-  // low level details for metrics
-  const [pdfFile, setPdfFile] = useState<PdfFile | null | undefined>()
+  const [preview, setPreview] = useState<{
+    pdfFile?: PdfFile | null
+    highlights?: HighlightData[]
+  }>({})
+  const { pdfFile, highlights } = preview
+  const setHighlights = useCallback(
+    ({ url, build, rectangles }: PdfHighlights) => {
+      setPreview(preview =>
+        preview.pdfFile?.pdfUrl === url && preview.pdfFile?.build === build
+          ? { ...preview, highlights: rectangles }
+          : preview
+      )
+    },
+    []
+  )
 
   // the project is considered to be "uncompiled" if a doc has changed, or finished saving, since the last compile started.
   const [uncompiled, setUncompiled] = useState(false)
@@ -258,9 +277,6 @@ export const LocalCompileProvider: FC<React.PropsWithChildren> = ({
   // validation issues from CLSI
   const [validationIssues, setValidationIssues] = useState()
 
-  // areas to highlight on the PDF, from synctex
-  const [highlights, setHighlights] = useState()
-
   const [position, setPosition] = usePdfScrollPosition(lastCompileRootDocId)
 
   // whether autocompile is switched on
@@ -312,10 +328,10 @@ export const LocalCompileProvider: FC<React.PropsWithChildren> = ({
   const { signal } = useAbortController()
 
   const cleanupCompileResult = useCallback(() => {
-    setPdfFile(undefined)
+    setPreview({})
     setLogEntries(undefined)
     setLogEntryAnnotations({})
-  }, [setPdfFile, setLogEntries, setLogEntryAnnotations])
+  }, [setPreview, setLogEntries, setLogEntryAnnotations])
 
   const compilingRef = useRef(false)
 
@@ -526,7 +542,7 @@ export const LocalCompileProvider: FC<React.PropsWithChildren> = ({
 
         // set the PDF context
         if (data.status === 'success') {
-          setPdfFile(handleOutputFiles(outputFiles, projectId, data))
+          setPreview({ pdfFile: handleOutputFiles(outputFiles, projectId, data) })
         }
 
         setFileList(buildFileList(outputFiles, data))
@@ -667,7 +683,7 @@ export const LocalCompileProvider: FC<React.PropsWithChildren> = ({
     setClsiServerId,
     setLogEntries,
     setLogEntryAnnotations,
-    setPdfFile,
+    setPreview,
   ])
 
   // switch to logs if there's an error
@@ -733,7 +749,7 @@ export const LocalCompileProvider: FC<React.PropsWithChildren> = ({
       .clearCache()
       .then(() => {
         setFileList(undefined)
-        setPdfFile(undefined)
+        setPreview({})
       })
       .finally(() => {
         setClearingCache(false)
