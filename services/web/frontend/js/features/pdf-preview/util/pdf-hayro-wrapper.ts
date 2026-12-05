@@ -406,7 +406,7 @@ export default class PdfHayroWrapper {
 
   private needsBitmap(page: number, replenish = false) {
     const painted = this.painted.get(page)
-    const lead = replenish && painted?.region?.padding ? 32 : 0
+    const lead = replenish ? ((painted?.region?.padding ?? 0) * 2) / 3 : 0
     return (
       painted?.generation !== this.generation ||
       !this.coversView(page, painted.region, lead)
@@ -652,15 +652,17 @@ export default class PdfHayroWrapper {
       left = Math.min(left, pageWidth - viewWidth)
       top = Math.min(top, pageHeight - viewHeight)
     }
-    const x = Math.max(0, Math.floor((left - padding) * dpr))
-    const y = Math.max(0, Math.floor((top - padding) * dpr))
+    const paddingX = clientWidth * padding
+    const paddingY = clientHeight * padding
+    const x = Math.max(0, Math.floor((left - paddingX) * dpr))
+    const y = Math.max(0, Math.floor((top - paddingY) * dpr))
     const right = Math.min(
       Math.ceil(pageWidth * dpr),
-      Math.ceil((left + viewWidth + padding) * dpr)
+      Math.ceil((left + Math.max(viewWidth, clientWidth + paddingX)) * dpr)
     )
     const bottom = Math.min(
       Math.ceil(pageHeight * dpr),
-      Math.ceil((top + viewHeight + padding) * dpr)
+      Math.ceil((top + Math.max(viewHeight, clientHeight + paddingY)) * dpr)
     )
     return [x, y, Math.max(0, right - x), Math.max(0, bottom - y)]
   }
@@ -685,13 +687,20 @@ export default class PdfHayroWrapper {
       : Number(getZoomScale('zoom-out', this.rawScale))
     const lookahead = Math.max(1, this.rawScale / nextScale)
     let dpr = this.dpr / lookahead
-    // Keep the area revealed by one zoom-out in the same canvas.
-    let padding = 96
+    // Keep room for panning and one zoom-out in the same canvas.
+    const { clientWidth, clientHeight } = this.container
+    const pixelWidth = clientWidth * dpr
+    const pixelHeight = clientHeight * dpr
+    const limit = Math.min(
+      (MAX_BITMAP_SIDE - 2) / Math.max(pixelWidth, pixelHeight),
+      Math.sqrt(PREFETCH_BYTES / (4 * (pixelWidth + 2) * (pixelHeight + 2)))
+    )
+    // The zoom extension can share the right and bottom pan padding.
+    let padding = Math.max(
+      0,
+      Math.min(0.5, limit - lookahead, (limit - 1) / 2)
+    )
     let bounds = this.visibleRegion(index, dpr, padding, lookahead)
-    if (bounds[2] * bounds[3] * 4 > PREFETCH_BYTES) {
-      padding = 0
-      bounds = this.visibleRegion(index, dpr, padding, lookahead)
-    }
     const [, , width, height] = bounds
     if (!width || !height) return
 
