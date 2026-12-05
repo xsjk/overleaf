@@ -13,6 +13,7 @@ import { getZoomScale } from './zoom'
 
 const PDF_TO_CSS_UNITS = 96 / 72
 const PREFETCH_BYTES = 32 * 1024 * 1024
+const VISIBLE_PAGE_BYTES = 50 * 1024 * 1024
 const MAX_BITMAP_PIXELS = 32 * 1024 * 1024
 const MAX_BITMAP_SIDE = browser.safari ? 4096 : 32767
 const VIEWPORT_BATCH = 8
@@ -681,7 +682,10 @@ export default class PdfHayroWrapper {
     )
   }
 
-  private rasterRegion(index: number): RasterRegion | undefined {
+  private rasterRegion(
+    index: number,
+    visible: boolean
+  ): RasterRegion | undefined {
     const nextScale = this.jump
       ? this.rawScale
       : Number(getZoomScale('zoom-out', this.rawScale))
@@ -717,10 +721,19 @@ export default class PdfHayroWrapper {
       padding = 0
       bounds = this.visibleRegion(index, dpr, padding, lookahead)
     }
+    const viewport = this.pages[index].viewport!
+    const scale = this.cssScale
+    const pageWidth = Math.ceil(viewport.width * scale * dpr)
+    const pageHeight = Math.ceil(viewport.height * scale * dpr)
+    const pageBudget = visible ? VISIBLE_PAGE_BYTES : PREFETCH_BYTES
+    if (
+      Math.max(pageWidth, pageHeight) <= MAX_BITMAP_SIDE &&
+      pageWidth * pageHeight * 4 <= pageBudget
+    ) {
+      return { dpr, bounds: [0, 0, pageWidth, pageHeight], padding: 0 }
+    }
+
     const [, top, , rasterHeight] = bounds
-    const pageWidth = Math.ceil(
-      this.pages[index].viewport!.width * this.cssScale * dpr
-    )
     if (
       pageWidth <= MAX_BITMAP_SIDE &&
       pageWidth * rasterHeight * 4 <= PREFETCH_BYTES
@@ -756,7 +769,7 @@ export default class PdfHayroWrapper {
     let region: RasterRegion | undefined
     if (!cacheable) {
       if (!visible && this.jump?.page !== index) return
-      region = this.rasterRegion(index)
+      region = this.rasterRegion(index, visible)
       if (!region) return
       cacheable = region.bounds[2] * region.bounds[3] * 4 <= PREFETCH_BYTES
     }
