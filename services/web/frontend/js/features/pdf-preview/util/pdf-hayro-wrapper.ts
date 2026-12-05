@@ -28,7 +28,7 @@ type PageView = {
 type PdfOffset = { left: number; top: number }
 
 type BitmapRegion = NonNullable<RenderOptions['region']>
-type RasterRegion = { dpr: number; bounds: BitmapRegion }
+type RasterRegion = { dpr: number; bounds: BitmapRegion; padding: number }
 
 type SyncTeXJump = {
   page: number
@@ -404,11 +404,12 @@ export default class PdfHayroWrapper {
     )
   }
 
-  private needsBitmap(page: number) {
+  private needsBitmap(page: number, replenish = false) {
     const painted = this.painted.get(page)
+    const lead = replenish && painted?.region?.padding ? 32 : 0
     return (
       painted?.generation !== this.generation ||
-      !this.coversView(page, painted.region)
+      !this.coversView(page, painted.region, lead)
     )
   }
 
@@ -554,7 +555,10 @@ export default class PdfHayroWrapper {
           this.visible.includes(job.page)
       ) ||
       this.enqueue(this.currentPage) ||
-      this.visible.some(page => page !== this.currentPage && this.enqueue(page))
+      this.visible.some(
+        page => page !== this.currentPage && this.enqueue(page)
+      ) ||
+      (!this.jump && this.enqueue(this.currentPage, true))
     ) {
       return
     }
@@ -584,12 +588,12 @@ export default class PdfHayroWrapper {
     return this.jump?.page ?? (this.visible.at(-1) ?? -1) + 1
   }
 
-  private enqueue(page: number) {
+  private enqueue(page: number, replenish = false) {
     const view = this.pages[page]
     const generation = this.generation
     if (
       !view ||
-      !this.needsBitmap(page) ||
+      !this.needsBitmap(page, replenish) ||
       this.prefetched?.page === page ||
       this.rendering.size >= this.renderSlots ||
       [...this.rendering].some(
@@ -661,9 +665,9 @@ export default class PdfHayroWrapper {
     return [x, y, Math.max(0, right - x), Math.max(0, bottom - y)]
   }
 
-  private coversView(index: number, region?: RasterRegion) {
+  private coversView(index: number, region?: RasterRegion, padding = 0) {
     if (!region) return true
-    const [x, y, width, height] = this.visibleRegion(index, region.dpr)
+    const [x, y, width, height] = this.visibleRegion(index, region.dpr, padding)
     const [left, top, rasterWidth, rasterHeight] = region.bounds
     return (
       !width ||
@@ -682,9 +686,11 @@ export default class PdfHayroWrapper {
     const lookahead = Math.max(1, this.rawScale / nextScale)
     let dpr = this.dpr / lookahead
     // Keep the area revealed by one zoom-out in the same canvas.
-    let bounds = this.visibleRegion(index, dpr, 64, lookahead)
+    let padding = 96
+    let bounds = this.visibleRegion(index, dpr, padding, lookahead)
     if (bounds[2] * bounds[3] * 4 > PREFETCH_BYTES) {
-      bounds = this.visibleRegion(index, dpr, 0, lookahead)
+      padding = 0
+      bounds = this.visibleRegion(index, dpr, padding, lookahead)
     }
     const [, , width, height] = bounds
     if (!width || !height) return
@@ -699,9 +705,10 @@ export default class PdfHayroWrapper {
         Math.max(1, Math.floor(width * factor) - 2) / width,
         Math.max(1, Math.floor(height * factor) - 2) / height
       )
-      bounds = this.visibleRegion(index, dpr, 0, lookahead)
+      padding = 0
+      bounds = this.visibleRegion(index, dpr, padding, lookahead)
     }
-    return { dpr, bounds }
+    return { dpr, bounds, padding }
   }
 
   private render(
