@@ -30,6 +30,7 @@ type PdfOffset = { left: number; top: number }
 
 type BitmapRegion = NonNullable<RenderOptions['region']>
 type RasterRegion = { dpr: number; bounds: BitmapRegion; padding: number }
+type RasterTarget = { pixelSize: [number, number]; region?: RasterRegion }
 
 type SyncTeXJump = {
   page: number
@@ -407,11 +408,10 @@ export default class PdfHayroWrapper {
 
   private needsBitmap(page: number, replenish = false) {
     const painted = this.painted.get(page)
-    const lead = replenish ? ((painted?.region?.padding ?? 0) * 2) / 3 : 0
-    return (
-      painted?.generation !== this.generation ||
-      !this.coversView(page, painted.region, lead)
-    )
+    if (painted?.generation !== this.generation) return !replenish
+    const lead = replenish ? ((painted.region?.padding ?? 0) * 2) / 3 : 0
+    if (replenish && !lead) return false
+    return !this.coversView(page, painted.region, lead)
   }
 
   private releaseCanvas(page: number) {
@@ -594,12 +594,12 @@ export default class PdfHayroWrapper {
     const generation = this.generation
     if (
       !view ||
-      !this.needsBitmap(page, replenish) ||
       this.prefetched?.page === page ||
       this.rendering.size >= this.renderSlots ||
       [...this.rendering].some(
         job => job.page === page && job.generation === generation
-      )
+      ) ||
+      !this.needsBitmap(page, replenish)
     )
       return false
 
@@ -682,10 +682,10 @@ export default class PdfHayroWrapper {
     )
   }
 
-  private rasterRegion(
+  private rasterTarget(
     index: number,
     visible: boolean
-  ): RasterRegion | undefined {
+  ): RasterTarget | undefined {
     const nextScale = this.jump
       ? this.rawScale
       : Number(getZoomScale('zoom-out', this.rawScale))
@@ -730,7 +730,7 @@ export default class PdfHayroWrapper {
       Math.max(pageWidth, pageHeight) <= MAX_BITMAP_SIDE &&
       pageWidth * pageHeight * 4 <= pageBudget
     ) {
-      return { dpr, bounds: [0, 0, pageWidth, pageHeight], padding: 0 }
+      return { pixelSize: [pageWidth, pageHeight] }
     }
 
     const [, top, , rasterHeight] = bounds
@@ -740,7 +740,10 @@ export default class PdfHayroWrapper {
     ) {
       bounds = [0, top, pageWidth, rasterHeight]
     }
-    return { dpr, bounds, padding }
+    return {
+      pixelSize: [bounds[2], bounds[3]],
+      region: { dpr, bounds, padding },
+    }
   }
 
   private render(
@@ -757,22 +760,19 @@ export default class PdfHayroWrapper {
       return
     const scale = this.cssScale
     const dpr = this.dpr
-    const pixelSize: [number, number] = [
-      Math.max(1, Math.floor(viewport.width * scale * dpr)),
-      Math.max(1, Math.floor(viewport.height * scale * dpr)),
-    ]
-    const [width, height] = pixelSize
-    let cacheable =
-      width * height * 4 <= PREFETCH_BYTES &&
-      width <= MAX_BITMAP_SIDE &&
-      height <= MAX_BITMAP_SIDE
-    let region: RasterRegion | undefined
-    if (!cacheable) {
-      if (!visible && this.jump?.page !== index) return
-      region = this.rasterRegion(index, visible)
-      if (!region) return
-      cacheable = region.bounds[2] * region.bounds[3] * 4 <= PREFETCH_BYTES
-    }
+    const width = Math.max(1, Math.floor(viewport.width * scale * dpr))
+    const height = Math.max(1, Math.floor(viewport.height * scale * dpr))
+    const wholePageFits =
+      Math.max(width, height) <= MAX_BITMAP_SIDE &&
+      width * height * 4 <= PREFETCH_BYTES
+    if (!wholePageFits && !visible && this.jump?.page !== index) return
+    const target: RasterTarget | undefined = wholePageFits
+      ? { pixelSize: [width, height] }
+      : this.rasterTarget(index, visible)
+    if (!target) return
+
+    const { pixelSize, region } = target
+    const cacheable = pixelSize[0] * pixelSize[1] * 4 <= PREFETCH_BYTES
     if (!visible && !cacheable) return
 
     return this.getPage(index)
