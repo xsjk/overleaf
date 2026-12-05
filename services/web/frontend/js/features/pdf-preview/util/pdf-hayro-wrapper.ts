@@ -9,6 +9,7 @@ import type { PdfScrollPosition } from '@/shared/hooks/use-pdf-scroll-position'
 import browser from '@/features/source-editor/extensions/browser'
 import { pdfHighlightRectangle } from './synctex'
 import type { HighlightData } from './types'
+import { getZoomScale } from './zoom'
 
 const PDF_TO_CSS_UNITS = 96 / 72
 const PREFETCH_BYTES = 32 * 1024 * 1024
@@ -615,7 +616,12 @@ export default class PdfHayroWrapper {
     return true
   }
 
-  private visibleRegion(index: number, dpr: number, padding = 0): BitmapRegion {
+  private visibleRegion(
+    index: number,
+    dpr: number,
+    padding = 0,
+    lookahead = 1
+  ): BitmapRegion {
     const { viewport, element } = this.pages[index]
     const { width, height } = viewport!
     const { clientWidth, clientHeight, scrollLeft, scrollTop } = this.container
@@ -623,18 +629,34 @@ export default class PdfHayroWrapper {
     const page = element.getBoundingClientRect()
     const jump = this.jump
     const target = jump?.page === index ? jump.destination : undefined
-    const left =
+    let left =
       container.left - page.left + (target?.left ?? scrollLeft) - scrollLeft
-    const top = container.top - page.top + (target?.top ?? scrollTop) - scrollTop
+    let top = container.top - page.top + (target?.top ?? scrollTop) - scrollTop
+    const pageWidth = width * this.cssScale
+    const pageHeight = height * this.cssScale
+    const viewWidth = clientWidth * lookahead
+    const viewHeight = clientHeight * lookahead
+    if (lookahead > 1) {
+      if (
+        left >= pageWidth ||
+        left + clientWidth <= 0 ||
+        top >= pageHeight ||
+        top + clientHeight <= 0
+      ) {
+        return [0, 0, 0, 0]
+      }
+      left = Math.min(left, pageWidth - viewWidth)
+      top = Math.min(top, pageHeight - viewHeight)
+    }
     const x = Math.max(0, Math.floor((left - padding) * dpr))
     const y = Math.max(0, Math.floor((top - padding) * dpr))
     const right = Math.min(
-      Math.ceil(width * this.cssScale * dpr),
-      Math.ceil((left + clientWidth + padding) * dpr)
+      Math.ceil(pageWidth * dpr),
+      Math.ceil((left + viewWidth + padding) * dpr)
     )
     const bottom = Math.min(
-      Math.ceil(height * this.cssScale * dpr),
-      Math.ceil((top + clientHeight + padding) * dpr)
+      Math.ceil(pageHeight * dpr),
+      Math.ceil((top + viewHeight + padding) * dpr)
     )
     return [x, y, Math.max(0, right - x), Math.max(0, bottom - y)]
   }
@@ -654,11 +676,15 @@ export default class PdfHayroWrapper {
   }
 
   private rasterRegion(index: number): RasterRegion | undefined {
-    let dpr = this.dpr
-    // A little padding lets small pans reuse the same raster.
-    let bounds = this.visibleRegion(index, dpr, 64)
+    const nextScale = this.jump
+      ? this.rawScale
+      : Number(getZoomScale('zoom-out', this.rawScale))
+    const lookahead = Math.max(1, this.rawScale / nextScale)
+    let dpr = this.dpr / lookahead
+    // Keep the area revealed by one zoom-out in the same canvas.
+    let bounds = this.visibleRegion(index, dpr, 64, lookahead)
     if (bounds[2] * bounds[3] * 4 > PREFETCH_BYTES) {
-      bounds = this.visibleRegion(index, dpr)
+      bounds = this.visibleRegion(index, dpr, 0, lookahead)
     }
     const [, , width, height] = bounds
     if (!width || !height) return
@@ -673,7 +699,7 @@ export default class PdfHayroWrapper {
         Math.max(1, Math.floor(width * factor) - 2) / width,
         Math.max(1, Math.floor(height * factor) - 2) / height
       )
-      bounds = this.visibleRegion(index, dpr)
+      bounds = this.visibleRegion(index, dpr, 0, lookahead)
     }
     return { dpr, bounds }
   }
