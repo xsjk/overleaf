@@ -1,4 +1,10 @@
-import type { PageViewport, PdfDocument, PdfPage, Point } from '@xsjk/hayro'
+import type {
+  PageViewport,
+  PdfDocument,
+  PdfPage,
+  Point,
+  RenderOptions,
+} from '@xsjk/hayro'
 import type { PdfScrollPosition } from '@/shared/hooks/use-pdf-scroll-position'
 import browser from '@/features/source-editor/extensions/browser'
 import { pdfHighlightRectangle } from './synctex'
@@ -6,6 +12,8 @@ import type { HighlightData } from './types'
 
 const PDF_TO_CSS_UNITS = 96 / 72
 const PREFETCH_BYTES = 32 * 1024 * 1024
+const MAX_BITMAP_PIXELS = 32 * 1024 * 1024
+const MAX_BITMAP_SIDE = browser.safari ? 4096 : 32767
 const VIEWPORT_BATCH = 8
 const SCROLL_INPUTS = ['wheel', 'touchmove']
 
@@ -18,10 +26,13 @@ type PageView = {
 
 type PdfOffset = { left: number; top: number }
 
+type BitmapRegion = NonNullable<RenderOptions['region']>
+type RasterRegion = { dpr: number; bounds: BitmapRegion }
+
 type SyncTeXJump = {
   page: number
   offset: PdfOffset
-  destination: number
+  destination: PdfOffset
 }
 
 type ViewerEvents = {
@@ -38,14 +49,14 @@ export default class PdfHayroWrapper {
   private readonly highlightObserver: IntersectionObserver
   private readonly painted = new Map<
     number,
-    { canvas: HTMLCanvasElement; generation: number }
+    { canvas: HTMLCanvasElement; generation: number; region?: RasterRegion }
   >()
   private visible: number[] = []
   private readonly rendering = new Set<{ page: number; generation: number }>()
   private readonly renderSlots = navigator.hardwareConcurrency > 1 ? 2 : 1
   private sizing = false
   private nextViewport = 0
-  private prefetched?: { page: number; bitmap: ImageBitmap }
+  private prefetched?: { page: number; bitmap: ImageBitmap; region?: RasterRegion }
   private currentPage: number
   private fitPage: number
   private rawScale = 0
@@ -169,16 +180,20 @@ export default class PdfHayroWrapper {
       if (!this.needsBitmap(page)) this.highlightObserver.observe(element)
     }
 
-    const start = this.container.scrollTop
-    const jump = { page: first.page, offset: first.offset, destination: start }
-    this.jump = jump
-    this.currentPage = jump.page
-    this.enqueue(jump.page)
-    jump.destination = this.scrollToPage(first.page, first.offset, {
-      center: true,
-      behavior: 'smooth',
-    })
-    if (Math.abs(jump.destination - start) < 1) this.jump = undefined
+    const { page, offset } = first
+    const destination = this.scrollPosition(page, offset, true)
+    this.jump = { page, offset, destination }
+    this.currentPage = page
+    this.enqueue(page)
+    const { scrollLeft, scrollTop } = this.container
+    this.container.scrollTo({ ...destination, behavior: 'smooth' })
+    if (
+      Math.abs(destination.left - scrollLeft) < 1 &&
+      Math.abs(destination.top - scrollTop) < 1
+    ) {
+      this.jump = undefined
+    }
+    this.schedule()
   }
 
   private createHighlight(highlight: HighlightData, viewport: PageViewport) {
@@ -320,12 +335,7 @@ export default class PdfHayroWrapper {
     })
   }
 
-  private scrollToPage(
-    index: number,
-    offset?: PdfOffset,
-    options: { center?: boolean; behavior?: ScrollBehavior } = {}
-  ) {
-    const { center, behavior } = options
+  private scrollPosition(index: number, offset?: PdfOffset, center = false) {
     const { element, viewport } = this.pages[index]
     const page = element.getBoundingClientRect()
     const container = this.container.getBoundingClientRect()
@@ -347,18 +357,23 @@ export default class PdfHayroWrapper {
           (center ? container.height / 2 : 0)
       )
     )
-    this.container.scrollTo({
-      behavior,
-      left:
+    const left = Math.min(
+      this.container.scrollWidth - this.container.clientWidth,
+      Math.max(
+        0,
         this.container.scrollLeft +
-        page.left -
-        container.left +
-        point.x * this.cssScale -
-        (center ? container.width / 2 : 0),
-      top,
-    })
+          page.left -
+          container.left +
+          point.x * this.cssScale -
+          (center ? container.width / 2 : 0)
+      )
+    )
+    return { left, top }
+  }
+
+  private scrollToPage(index: number, offset?: PdfOffset, center = false) {
+    this.container.scrollTo(this.scrollPosition(index, offset, center))
     this.schedule()
-    return top
   }
 
   private syncToCode = (event: MouseEvent) => {
@@ -389,7 +404,11 @@ export default class PdfHayroWrapper {
   }
 
   private needsBitmap(page: number) {
-    return this.painted.get(page)?.generation !== this.generation
+    const painted = this.painted.get(page)
+    return (
+      painted?.generation !== this.generation ||
+      !this.coversView(page, painted.region)
+    )
   }
 
   private releaseCanvas(page: number) {
@@ -454,11 +473,14 @@ export default class PdfHayroWrapper {
     if (!jump) return
     this.cancelJump()
     const { clientHeight, scrollHeight, scrollTop } = this.container
-    const destination = Math.min(jump.destination, scrollHeight - clientHeight)
+    const destination = Math.min(
+      jump.destination.top,
+      scrollHeight - clientHeight
+    )
     // Recenter if page heights changed while the original scroll was in flight.
     if (Math.abs(scrollTop - destination) <= 1) {
       this.currentPage = jump.page
-      this.scrollToPage(jump.page, jump.offset, { center: true })
+      this.scrollToPage(jump.page, jump.offset, true)
     }
   }
 
@@ -509,27 +531,30 @@ export default class PdfHayroWrapper {
     }
 
     if (this.prefetched) {
-      const { page, bitmap } = this.prefetched
-      if (this.visible.includes(page)) {
-        this.prefetched = undefined
-        this.paint(page, bitmap)
-      } else if (page !== this.prefetchPage) {
+      const { page, bitmap, region } = this.prefetched
+      const visible = this.visible.includes(page)
+      if (
+        (!visible && page !== this.prefetchPage) ||
+        !this.coversView(page, region)
+      ) {
         this.clearPrefetch()
+      } else if (visible) {
+        this.prefetched = undefined
+        this.paint(page, bitmap, region)
       }
     }
 
     if (this.jump) this.enqueue(this.jump.page)
 
-    const missing = this.needsBitmap(this.currentPage)
-      ? this.currentPage
-      : this.visible.find(page => this.needsBitmap(page))
-    if (missing !== undefined) {
-      const active = [...this.rendering].some(
+    if (
+      [...this.rendering].some(
         job =>
           job.generation === this.generation &&
           this.visible.includes(job.page)
-      )
-      if (!active) this.enqueue(missing)
+      ) ||
+      this.enqueue(this.currentPage) ||
+      this.visible.some(page => page !== this.currentPage && this.enqueue(page))
+    ) {
       return
     }
     if (this.rendering.size || this.sizing || this.jump) return
@@ -590,20 +615,67 @@ export default class PdfHayroWrapper {
     return true
   }
 
-  private pixelSize(viewport: PageViewport): [number, number] {
-    const width = viewport.width * this.cssScale
-    const height = viewport.height * this.cssScale
-    const maxPixels = browser.safari ? 4096 ** 2 : 32 * 1024 * 1024
-    const maxSide = browser.safari ? 4096 : 32767
-    const factor = Math.min(
-      this.dpr,
-      maxSide / Math.max(width, height),
-      Math.sqrt(maxPixels / (width * height))
+  private visibleRegion(index: number, dpr: number, padding = 0): BitmapRegion {
+    const { viewport, element } = this.pages[index]
+    const { width, height } = viewport!
+    const { clientWidth, clientHeight, scrollLeft, scrollTop } = this.container
+    const container = this.container.getBoundingClientRect()
+    const page = element.getBoundingClientRect()
+    const jump = this.jump
+    const target = jump?.page === index ? jump.destination : undefined
+    const left =
+      container.left - page.left + (target?.left ?? scrollLeft) - scrollLeft
+    const top = container.top - page.top + (target?.top ?? scrollTop) - scrollTop
+    const x = Math.max(0, Math.floor((left - padding) * dpr))
+    const y = Math.max(0, Math.floor((top - padding) * dpr))
+    const right = Math.min(
+      Math.ceil(width * this.cssScale * dpr),
+      Math.ceil((left + clientWidth + padding) * dpr)
     )
-    return [
-      Math.max(1, Math.floor(width * factor)),
-      Math.max(1, Math.floor(height * factor)),
-    ]
+    const bottom = Math.min(
+      Math.ceil(height * this.cssScale * dpr),
+      Math.ceil((top + clientHeight + padding) * dpr)
+    )
+    return [x, y, Math.max(0, right - x), Math.max(0, bottom - y)]
+  }
+
+  private coversView(index: number, region?: RasterRegion) {
+    if (!region) return true
+    const [x, y, width, height] = this.visibleRegion(index, region.dpr)
+    const [left, top, rasterWidth, rasterHeight] = region.bounds
+    return (
+      !width ||
+      !height ||
+      (left <= x &&
+        top <= y &&
+        left + rasterWidth >= x + width &&
+        top + rasterHeight >= y + height)
+    )
+  }
+
+  private rasterRegion(index: number): RasterRegion | undefined {
+    let dpr = this.dpr
+    // A little padding lets small pans reuse the same raster.
+    let bounds = this.visibleRegion(index, dpr, 64)
+    if (bounds[2] * bounds[3] * 4 > PREFETCH_BYTES) {
+      bounds = this.visibleRegion(index, dpr)
+    }
+    const [, , width, height] = bounds
+    if (!width || !height) return
+
+    const factor = Math.min(
+      MAX_BITMAP_SIDE / Math.max(width, height),
+      Math.sqrt(MAX_BITMAP_PIXELS / (width * height))
+    )
+    if (factor < 1) {
+      // Leave room for rounding the clipped edges in device pixels.
+      dpr *= Math.min(
+        Math.max(1, Math.floor(width * factor) - 2) / width,
+        Math.max(1, Math.floor(height * factor) - 2) / height
+      )
+      bounds = this.visibleRegion(index, dpr)
+    }
+    return { dpr, bounds }
   }
 
   private render(
@@ -618,22 +690,45 @@ export default class PdfHayroWrapper {
       (!visible && index !== this.prefetchPage)
     )
       return
-    const pixelSize = this.pixelSize(viewport)
+    const scale = this.cssScale
+    const dpr = this.dpr
+    const pixelSize: [number, number] = [
+      Math.max(1, Math.floor(viewport.width * scale * dpr)),
+      Math.max(1, Math.floor(viewport.height * scale * dpr)),
+    ]
     const [width, height] = pixelSize
-    const cacheable = width * height * 4 <= PREFETCH_BYTES
+    let cacheable =
+      width * height * 4 <= PREFETCH_BYTES &&
+      width <= MAX_BITMAP_SIDE &&
+      height <= MAX_BITMAP_SIDE
+    let region: RasterRegion | undefined
+    if (!cacheable) {
+      if (!visible && this.jump?.page !== index) return
+      region = this.rasterRegion(index)
+      if (!region) return
+      cacheable = region.bounds[2] * region.bounds[3] * 4 <= PREFETCH_BYTES
+    }
     if (!visible && !cacheable) return
 
     return this.getPage(index)
-      .render({ scale: this.cssScale, pixelSize })
+      .render(
+        region
+          ? { scale, dpr: region.dpr, region: region.bounds }
+          : { scale, pixelSize }
+      )
       .then(({ bitmap }) => {
-        if (!this.closed && generation === this.generation) {
+        if (
+          !this.closed &&
+          generation === this.generation &&
+          this.coversView(index, region)
+        ) {
           if (this.visible.includes(index)) {
-            this.paint(index, bitmap)
+            this.paint(index, bitmap, region)
             return
           }
           if (cacheable && index === this.prefetchPage) {
             this.clearPrefetch()
-            this.prefetched = { page: index, bitmap }
+            this.prefetched = { page: index, bitmap, region }
             return
           }
         }
@@ -641,11 +736,25 @@ export default class PdfHayroWrapper {
       })
   }
 
-  private paint(index: number, bitmap: ImageBitmap) {
+  private paint(index: number, bitmap: ImageBitmap, region?: RasterRegion) {
     const canvas = document.createElement('canvas')
     canvas.width = bitmap.width
     canvas.height = bitmap.height
-    canvas.className = 'd-block w-100 h-100'
+    if (region) {
+      const { width, height } = this.pages[index].viewport!
+      const [left, top] = region.bounds
+      const pageWidth = width * this.cssScale * region.dpr
+      const pageHeight = height * this.cssScale * region.dpr
+      canvas.className = 'd-block position-absolute'
+      Object.assign(canvas.style, {
+        left: `${(100 * left) / pageWidth}%`,
+        top: `${(100 * top) / pageHeight}%`,
+        width: `${(100 * canvas.width) / pageWidth}%`,
+        height: `${(100 * canvas.height) / pageHeight}%`,
+      })
+    } else {
+      canvas.className = 'd-block w-100 h-100'
+    }
     try {
       const context = canvas.getContext('bitmaprenderer')
       if (context) {
@@ -658,7 +767,7 @@ export default class PdfHayroWrapper {
     }
     this.releaseCanvas(index)
     this.pages[index].element.prepend(canvas)
-    this.painted.set(index, { canvas, generation: this.generation })
+    this.painted.set(index, { canvas, generation: this.generation, region })
     this.observeHighlights(index)
     if (this.firstPaint) {
       this.firstPaint = false
