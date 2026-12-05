@@ -717,6 +717,16 @@ export default class PdfHayroWrapper {
       padding = 0
       bounds = this.visibleRegion(index, dpr, padding, lookahead)
     }
+    const [, top, , rasterHeight] = bounds
+    const pageWidth = Math.ceil(
+      this.pages[index].viewport!.width * this.cssScale * dpr
+    )
+    if (
+      pageWidth <= MAX_BITMAP_SIDE &&
+      pageWidth * rasterHeight * 4 <= PREFETCH_BYTES
+    ) {
+      bounds = [0, top, pageWidth, rasterHeight]
+    }
     return { dpr, bounds, padding }
   }
 
