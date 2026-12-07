@@ -19,6 +19,12 @@ const MAX_BITMAP_SIDE = browser.safari ? 4096 : 32767
 const VIEWPORT_BATCH = 8
 const SCROLL_INPUTS = ['wheel', 'touchmove']
 
+function fitsBitmap(width: number, height: number, budget = PREFETCH_BYTES) {
+  return (
+    Math.max(width, height) <= MAX_BITMAP_SIDE && width * height * 4 <= budget
+  )
+}
+
 type PageView = {
   element: HTMLDivElement
   page?: PdfPage
@@ -29,7 +35,7 @@ type PageView = {
 type PdfOffset = { left: number; top: number }
 
 type BitmapRegion = NonNullable<RenderOptions['region']>
-type RasterRegion = { dpr: number; bounds: BitmapRegion; padding: number }
+type RasterRegion = { dpr: number; bounds: BitmapRegion; lead: number }
 type RasterTarget = { pixelSize: [number, number]; region?: RasterRegion }
 
 type SyncTeXJump = {
@@ -406,12 +412,12 @@ export default class PdfHayroWrapper {
     )
   }
 
-  private needsBitmap(page: number, replenish = false) {
+  private needsBitmap(page: number, padding = 0) {
     const painted = this.painted.get(page)
-    if (painted?.generation !== this.generation) return !replenish
-    const lead = replenish ? ((painted.region?.padding ?? 0) * 2) / 3 : 0
-    if (replenish && !lead) return false
-    return !this.coversView(page, painted.region, lead)
+    return (
+      painted?.generation !== this.generation ||
+      !this.coversView(page, painted.region, padding)
+    )
   }
 
   private releaseCanvas(page: number) {
@@ -556,13 +562,13 @@ export default class PdfHayroWrapper {
           this.visible.includes(job.page)
       ) ||
       this.enqueue(this.currentPage) ||
-      this.visible.some(
-        page => page !== this.currentPage && this.enqueue(page)
-      ) ||
-      (!this.jump && this.enqueue(this.currentPage, true))
+      this.visible.some(page => page !== this.currentPage && this.enqueue(page))
     ) {
       return
     }
+    const painted = this.painted.get(this.currentPage)
+    const lead = painted?.generation === this.generation && painted.region?.lead
+    if (!this.jump && lead && this.enqueue(this.currentPage, lead)) return
     if (this.rendering.size || this.sizing || this.jump) return
 
     if (!this.prefetched && this.enqueue(this.prefetchPage)) return
@@ -589,7 +595,7 @@ export default class PdfHayroWrapper {
     return this.jump?.page ?? (this.visible.at(-1) ?? -1) + 1
   }
 
-  private enqueue(page: number, replenish = false) {
+  private enqueue(page: number, padding = 0) {
     const view = this.pages[page]
     const generation = this.generation
     if (
@@ -599,7 +605,7 @@ export default class PdfHayroWrapper {
       [...this.rendering].some(
         job => job.page === page && job.generation === generation
       ) ||
-      !this.needsBitmap(page, replenish)
+      !this.needsBitmap(page, padding)
     )
       return false
 
@@ -634,38 +640,22 @@ export default class PdfHayroWrapper {
     const page = element.getBoundingClientRect()
     const jump = this.jump
     const target = jump?.page === index ? jump.destination : undefined
-    let left =
+    const left =
       container.left - page.left + (target?.left ?? scrollLeft) - scrollLeft
-    let top = container.top - page.top + (target?.top ?? scrollTop) - scrollTop
-    const pageWidth = width * this.cssScale
-    const pageHeight = height * this.cssScale
-    const viewWidth = clientWidth * lookahead
-    const viewHeight = clientHeight * lookahead
-    if (lookahead > 1) {
-      if (
-        left >= pageWidth ||
-        left + clientWidth <= 0 ||
-        top >= pageHeight ||
-        top + clientHeight <= 0
-      ) {
-        return [0, 0, 0, 0]
-      }
-      left = Math.min(left, pageWidth - viewWidth)
-      top = Math.min(top, pageHeight - viewHeight)
+    const top = container.top - page.top + (target?.top ?? scrollTop) - scrollTop
+
+    const span = (start: number, view: number, extent: number) => {
+      if (lookahead > 1 && (start >= extent || start + view <= 0)) return [0, 0]
+      const zoomedView = view * lookahead
+      const margin = view * padding
+      const anchor = lookahead > 1 ? Math.min(start, extent - zoomedView) : start
+      const first = Math.max(0, Math.floor((anchor - margin) * dpr))
+      const end = Math.min(extent, anchor + Math.max(zoomedView, view + margin))
+      return [first, Math.max(0, Math.ceil(end * dpr) - first)]
     }
-    const paddingX = clientWidth * padding
-    const paddingY = clientHeight * padding
-    const x = Math.max(0, Math.floor((left - paddingX) * dpr))
-    const y = Math.max(0, Math.floor((top - paddingY) * dpr))
-    const right = Math.min(
-      Math.ceil(pageWidth * dpr),
-      Math.ceil((left + Math.max(viewWidth, clientWidth + paddingX)) * dpr)
-    )
-    const bottom = Math.min(
-      Math.ceil(pageHeight * dpr),
-      Math.ceil((top + Math.max(viewHeight, clientHeight + paddingY)) * dpr)
-    )
-    return [x, y, Math.max(0, right - x), Math.max(0, bottom - y)]
+    const [x, rasterWidth] = span(left, clientWidth, width * this.cssScale)
+    const [y, rasterHeight] = span(top, clientHeight, height * this.cssScale)
+    return [x, y, rasterWidth, rasterHeight]
   }
 
   private coversView(index: number, region?: RasterRegion, padding = 0) {
@@ -686,10 +676,8 @@ export default class PdfHayroWrapper {
     index: number,
     visible: boolean
   ): RasterTarget | undefined {
-    const nextScale = this.jump
-      ? this.rawScale
-      : Number(getZoomScale('zoom-out', this.rawScale))
-    const lookahead = Math.max(1, this.rawScale / nextScale)
+    const nextScale = Number(getZoomScale('zoom-out', this.rawScale))
+    const lookahead = this.jump ? 1 : Math.max(1, this.rawScale / nextScale)
     let dpr = this.dpr / lookahead
     // Keep room for panning and one zoom-out in the same canvas.
     const { clientWidth, clientHeight } = this.container
@@ -722,27 +710,18 @@ export default class PdfHayroWrapper {
       bounds = this.visibleRegion(index, dpr, padding, lookahead)
     }
     const viewport = this.pages[index].viewport!
-    const scale = this.cssScale
-    const pageWidth = Math.ceil(viewport.width * scale * dpr)
-    const pageHeight = Math.ceil(viewport.height * scale * dpr)
+    const pageWidth = Math.ceil(viewport.width * this.cssScale * dpr)
+    const pageHeight = Math.ceil(viewport.height * this.cssScale * dpr)
     const pageBudget = visible ? VISIBLE_PAGE_BYTES : PREFETCH_BYTES
-    if (
-      Math.max(pageWidth, pageHeight) <= MAX_BITMAP_SIDE &&
-      pageWidth * pageHeight * 4 <= pageBudget
-    ) {
+    if (fitsBitmap(pageWidth, pageHeight, pageBudget)) {
       return { pixelSize: [pageWidth, pageHeight] }
     }
-
-    const [, top, , rasterHeight] = bounds
-    if (
-      pageWidth <= MAX_BITMAP_SIDE &&
-      pageWidth * rasterHeight * 4 <= PREFETCH_BYTES
-    ) {
-      bounds = [0, top, pageWidth, rasterHeight]
+    if (fitsBitmap(pageWidth, bounds[3])) {
+      bounds = [0, bounds[1], pageWidth, bounds[3]]
     }
     return {
       pixelSize: [bounds[2], bounds[3]],
-      region: { dpr, bounds, padding },
+      region: { dpr, bounds, lead: (padding * 2) / 3 },
     }
   }
 
@@ -760,19 +739,20 @@ export default class PdfHayroWrapper {
       return
     const scale = this.cssScale
     const dpr = this.dpr
-    const width = Math.max(1, Math.floor(viewport.width * scale * dpr))
-    const height = Math.max(1, Math.floor(viewport.height * scale * dpr))
-    const wholePageFits =
-      Math.max(width, height) <= MAX_BITMAP_SIDE &&
-      width * height * 4 <= PREFETCH_BYTES
-    if (!wholePageFits && !visible && this.jump?.page !== index) return
-    const target: RasterTarget | undefined = wholePageFits
-      ? { pixelSize: [width, height] }
-      : this.rasterTarget(index, visible)
-    if (!target) return
-
-    const { pixelSize, region } = target
-    const cacheable = pixelSize[0] * pixelSize[1] * 4 <= PREFETCH_BYTES
+    let pixelSize: [number, number] = [
+      Math.max(1, Math.floor(viewport.width * scale * dpr)),
+      Math.max(1, Math.floor(viewport.height * scale * dpr)),
+    ]
+    let cacheable = fitsBitmap(...pixelSize)
+    let region: RasterRegion | undefined
+    if (!cacheable) {
+      if (!visible && this.jump?.page !== index) return
+      const target = this.rasterTarget(index, visible)
+      if (!target) return
+      pixelSize = target.pixelSize
+      region = target.region
+      cacheable = fitsBitmap(...pixelSize)
+    }
     if (!visible && !cacheable) return
 
     return this.getPage(index)
